@@ -522,4 +522,7 @@
     <string name="notif_downloading">Kaarten downloaden</string>
     <string name="notif_downloading_percent">%1$d%%</string>
     <string name="backup_ntfy_server_changed">Server voor ETA delen: %1$s (delen gaat uit tot je het opnieuw aanzet)</string>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>

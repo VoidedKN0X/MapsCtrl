@@ -575,4 +575,7 @@
     <string name="notif_downloading">Downloading maps</string>
     <string name="notif_downloading_percent">%1$d%%</string>
     <string name="backup_ntfy_server_changed">ETA sharing server: %1$s (sharing turns off until you turn it on again)</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

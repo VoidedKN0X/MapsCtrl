@@ -19,7 +19,7 @@ import com.vknxworks.mapsctrl.ui.theme.Gutter
 /** A small stat: mono label above a value. */
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null) {
-    CtrlCard(modifier, padding = PaddingValues(14.dp)) {
+    CtrlCard(modifier, padding = PaddingValues(vertical = 14.dp)) {
         SectionLabel(label)
         Spacer(Modifier.size(6.dp))
         Text(value, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1)

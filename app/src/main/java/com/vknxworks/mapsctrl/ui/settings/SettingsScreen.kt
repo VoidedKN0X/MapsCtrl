@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.settings
 
+import com.vknxworks.mapsctrl.ui.theme.PulseAccent
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -178,6 +179,14 @@ private fun PrivacyAndSecurityGroup(s: AppSettings, set: ((AppSettings) -> AppSe
     val scope = rememberCoroutineScope()
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     val lockOn = c.vault.enabled
+    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+        GroupSwitch(
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+            checked = PulseAccent.enabled,
+            onChange = { PulseAccent.set(it) },
+        )
+    }
     Group(stringResource(R.string.group_privacy), footer = stringResource(R.string.app_lock_footer)) {
         GroupSwitch(
             stringResource(R.string.app_lock),

@@ -535,4 +535,7 @@
     <string name="notif_downloading">Téléchargement des cartes</string>
     <string name="notif_downloading_percent">%1$d %%</string>
     <string name="backup_ntfy_server_changed">Serveur de partage de l\'heure d\'arrivée : %1$s (le partage est désactivé jusqu\'à ce que vous le réactiviez)</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

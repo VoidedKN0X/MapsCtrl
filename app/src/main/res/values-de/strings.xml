@@ -535,4 +535,7 @@
     <string name="notif_downloading">Karten werden heruntergeladen</string>
     <string name="notif_downloading_percent">%1$d %%</string>
     <string name="backup_ntfy_server_changed">Server zum Teilen der Ankunftszeit: %1$s (Teilen bleibt aus, bis du es wieder einschaltest)</string>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>
