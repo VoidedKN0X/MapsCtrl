@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.nav
 
+import com.vknxworks.mapsctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -82,7 +83,7 @@ fun AppRoot() {
 
 @Composable
 private fun Page(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
+    Box(Modifier.fillMaxSize().pulseBackground()) { content() }
 }
 
 /**
@@ -96,7 +97,7 @@ private fun UnreadableSaved() {
     val saved = LocalContext.current.container.saved
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
+    Box(Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding()) {
         MessageView(
             Icons.Outlined.Lock,
             stringResource(R.string.unreadable_title),

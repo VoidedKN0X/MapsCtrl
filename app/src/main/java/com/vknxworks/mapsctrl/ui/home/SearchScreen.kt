@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.home
 
+import com.vknxworks.mapsctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -126,7 +127,7 @@ fun SearchScreen(
         busy = false
     }
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background).statusBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().pulseBackground().statusBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = { state.searchOpen = false })
             Spacer(Modifier.width(10.dp))

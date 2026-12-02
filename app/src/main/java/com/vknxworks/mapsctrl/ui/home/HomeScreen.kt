@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.home
 
+import com.vknxworks.mapsctrl.ui.theme.pulseBackground
 import com.vknxworks.mapsctrl.ui.theme.PulseStatusBar
 import com.vknxworks.mapsctrl.ui.theme.pulseGlow
 import com.vknxworks.mapsctrl.ui.theme.LocalCtrlColors
@@ -462,7 +463,7 @@ private fun PositionFeed(controller: MapController, state: HomeState, navigating
 /** A tab page drawn over the map. */
 @Composable
 private fun TabPage(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
+    Box(Modifier.fillMaxSize().pulseBackground()) { content() }
 }
 
 /** The phone's compass heading, while [enabled]. */
