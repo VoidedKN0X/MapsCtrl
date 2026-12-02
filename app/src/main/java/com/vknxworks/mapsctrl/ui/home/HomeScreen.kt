@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.home
 
+import com.vknxworks.mapsctrl.ui.theme.PulseStatusBar
 import com.vknxworks.mapsctrl.ui.theme.pulseGlow
 import com.vknxworks.mapsctrl.ui.theme.LocalCtrlColors
 import android.Manifest
@@ -419,6 +420,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
                 modifier = Modifier.navigationBarsPadding().padding(start = Gutter, end = Gutter, bottom = 12.dp),
             )
         }
+        PulseStatusBar(LocalCtrlColors.current.isDark)
     }
 }
 
