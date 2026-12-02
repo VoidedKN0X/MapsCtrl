@@ -1,5 +1,7 @@
 package com.vknxworks.mapsctrl.ui.home
 
+import com.vknxworks.mapsctrl.ui.theme.pulseGlow
+import com.vknxworks.mapsctrl.ui.theme.LocalCtrlColors
 import android.Manifest
 import android.content.Context
 import android.hardware.Sensor
@@ -325,7 +327,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     val planning = plan.destination != null && nav == null
     val showBar = nav == null && !planning && !state.searchOpen
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
         AndroidView(factory = { controller.view }, modifier = Modifier.fillMaxSize())
 
         CompositionLocalProvider(LocalBottomClearance provides if (showBar) 88.dp else 0.dp) {

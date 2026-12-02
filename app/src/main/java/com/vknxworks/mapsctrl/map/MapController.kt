@@ -119,7 +119,7 @@ class MapController(
     private val trackLayers = mutableListOf<Polyline>()
     private val routeCasing = line(0xFFFFFFFF.toInt(), 9f)
     private val routeLine = line(0xFF8F5CFF.toInt(), 6f)
-    private val recording = line(0xFFB48CFF.toInt(), 4f)
+    private val recording = line(0xFF38BDF8.toInt(), 4f)
     private val overlay = OverlayLayer(context)
     private val tap = TapLayer()
 
@@ -249,7 +249,7 @@ class MapController(
         routeCasing.latLongs.clear(); routeCasing.latLongs.addAll(pts)
         routeLine.latLongs.clear(); routeLine.latLongs.addAll(pts)
         routeCasing.paintStroke.color = if (night) 0xFF0E0E11.toInt() else 0xFFFFFFFF.toInt()
-        routeLine.paintStroke.color = if (night) 0xFFB48CFF.toInt() else 0xFF7A45F0.toInt()
+        routeLine.paintStroke.color = if (night) 0xFF38BDF8.toInt() else 0xFF7A45F0.toInt()
         routeCasing.requestRedraw()
         routeLine.requestRedraw()
     }
@@ -271,7 +271,7 @@ class MapController(
             if (pts.size < 2) continue
             val parts = if (leg.kind.isTransit) {
                 val casing = line(if (night) 0xFF0E0E11.toInt() else 0xFFFFFFFF.toInt(), 9f)
-                val color = leg.color ?: if (night) 0xFFB48CFF.toInt() else 0xFF7A45F0.toInt()
+                val color = leg.color ?: if (night) 0xFF38BDF8.toInt() else 0xFF7A45F0.toInt()
                 listOf(casing, line(color, 6f))
             } else {
                 val walk = line(if (night) 0xFFB9B9C2.toInt() else 0xFF5C5C66.toInt(), 4f)
@@ -293,7 +293,7 @@ class MapController(
         trackLayers.clear()
         val index = layers.indexOf(routeCasing).coerceAtLeast(1)
         for (t in tracks.filter { it.visible }) for (seg in t.segments) {
-            val l = line(if (night) 0xCC9A7BD6.toInt() else 0xCC6A3BDB.toInt(), 3.5f)
+            val l = line(if (night) 0xCC9A7BD6.toInt() else 0xCC0369A1.toInt(), 3.5f)
             l.latLongs.addAll(seg.map { LatLong(it.lat, it.lon) })
             trackLayers += l
             layers.add(index, l)

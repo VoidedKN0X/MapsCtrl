@@ -38,7 +38,7 @@ class OverlayLayer(context: Context) : Layer() {
     private val density = context.resources.displayMetrics.density
 
     private val violet = 0xFF8F5CFF.toInt()
-    private val violetLight = 0xFFB48CFF.toInt()
+    private val violetLight = 0xFF38BDF8.toInt()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val path = Path()
