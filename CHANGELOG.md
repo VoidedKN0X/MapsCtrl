@@ -4,6 +4,14 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.3 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+
+- **The status bar over the map is fully transparent.** The map screen had a tinted strip with the app's glow behind the status bar; it's gone, so the map runs right up to the top of the screen.
+
 ## v0.13.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

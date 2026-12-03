@@ -1,7 +1,6 @@
 package com.vknxworks.mapsctrl.ui.home
 
 import com.vknxworks.mapsctrl.ui.theme.pulseBackground
-import com.vknxworks.mapsctrl.ui.theme.PulseStatusBar
 import com.vknxworks.mapsctrl.ui.theme.pulseGlow
 import com.vknxworks.mapsctrl.ui.theme.LocalCtrlColors
 import android.Manifest
@@ -421,7 +420,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
                 modifier = Modifier.navigationBarsPadding().padding(start = Gutter, end = Gutter, bottom = 12.dp),
             )
         }
-        PulseStatusBar(LocalCtrlColors.current.isDark)
+        // No strip behind the status bar: the map runs right up to the top of the screen.
     }
 }
 
