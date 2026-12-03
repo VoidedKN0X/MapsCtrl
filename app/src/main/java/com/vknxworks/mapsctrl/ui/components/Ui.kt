@@ -1,4 +1,5 @@
 package com.vknxworks.mapsctrl.ui.components
+import com.vknxworks.mapsctrl.ui.theme.glass
 
 import com.vknxworks.mapsctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -164,7 +165,7 @@ fun Group(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(CtrlShapes.Card),
+                .glass(),
         ) {
             GroupDividers(content)
         }
