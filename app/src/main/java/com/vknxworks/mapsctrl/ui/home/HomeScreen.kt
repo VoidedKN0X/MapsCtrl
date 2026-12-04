@@ -1,4 +1,5 @@
 package com.vknxworks.mapsctrl.ui.home
+import com.vknxworks.mapsctrl.ui.theme.islandSource
 import com.vknxworks.mapsctrl.ui.theme.EggKind
 import com.vknxworks.mapsctrl.ui.theme.rememberEgg
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -342,8 +343,11 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     val showBar = nav == null && !planning && !state.searchOpen
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
-        AndroidView(factory = { controller.view }, modifier = Modifier.fillMaxSize())
+        // The map is what the floating tab bar blurs (it registered no blur source before, so the bar was a flat tint).
+        AndroidView(factory = { controller.view }, modifier = Modifier.fillMaxSize().islandSource())
 
+        // The panels and the other tabs are blurred by the bar too.
+        Box(Modifier.fillMaxSize().islandSource()) {
         CompositionLocalProvider(LocalBottomClearance provides if (showBar) 88.dp else 0.dp) {
             when {
                 nav != null -> NavigationOverlay(
@@ -418,6 +422,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
                     },
                 )
             }
+        }
         }
 
         AnimatedVisibility(

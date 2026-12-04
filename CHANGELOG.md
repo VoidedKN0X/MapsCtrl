@@ -4,6 +4,13 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.16.1 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+- **The bottom bar is blurred again, like in the other Ctrl apps.** The map, the route and navigation panels and the other tabs now show through the tab bar softly blurred; before, the bar was only a flat translucent tint because nothing on this screen was set up to be blurred. With "Reduce transparency" on, the bar stays solid as before.
+
 ## v0.16.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
