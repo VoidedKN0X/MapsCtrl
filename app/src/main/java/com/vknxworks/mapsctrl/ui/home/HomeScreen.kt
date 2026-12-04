@@ -1,4 +1,8 @@
 package com.vknxworks.mapsctrl.ui.home
+import com.vknxworks.mapsctrl.ui.theme.EggKind
+import com.vknxworks.mapsctrl.ui.theme.rememberEgg
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 import com.vknxworks.mapsctrl.ui.theme.pulseBackground
 import com.vknxworks.mapsctrl.ui.theme.pulseGlow
@@ -252,6 +256,15 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     LaunchedEffect(controller) {
         controller.camera.drop(1).debounce(1500).collect { cam ->
             c.settings.update { it.copy(lastLat = cam.center.lat, lastLon = cam.center.lon, lastZoom = cam.zoom.toFloat()) }
+        }
+    }
+
+    // Easter egg: zoom all the way out and the whole world says hi.
+    val globeEgg = rememberEgg()
+    val helloWorld = stringResource(R.string.egg_hello_world)
+    LaunchedEffect(controller) {
+        controller.camera.map { it.zoom <= 2.05 }.distinctUntilChanged().drop(1).collect { out ->
+            if (out) globeEgg.fire(helloWorld, EggKind.Note)
         }
     }
 
