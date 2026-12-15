@@ -15,6 +15,12 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/MapsCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-map.png" width="200" alt="Map">
+</p>
+
 ## Features
 
 - **Offline vector maps** of any country or region from [download.mapsforge.org](https://download.mapsforge.org), drawn on the phone in MapsCtrl's own style: neutral greys, muted water and green, and violet only for your route, the selected place and your position. Day and night colours follow your phone's dark theme
@@ -42,7 +48,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Back up and restore settings** to a JSON file you pick: settings only, without your ntfy topic, the app lock or where the map was last; restoring shows what will change and asks first, and can only make privacy and the lock stricter (it never turns ETA sharing on, a different ntfy server turns sharing off, and the hide switches and lock timeout only get stricter)
 - **Opens `geo:` links** from other apps
 - **English, Dutch, French and German:** MapsCtrl follows your phone's language (Dutch in informal "je", for Belgium and the Netherlands; French in "vous"; German in "du"); other languages get English. Spoken directions use the same language when your phone's text-to-speech has a voice for it
-- **Ctrl / Pulse look:** dark and light, following your phone, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono
+- **Ctrl / Pulse look:** dark and light, following your phone, one accent colour per app (or your wallpaper's), your phone's own fonts (none bundled)
 
 **Not yet:** Android Auto, contour lines and live traffic.
 
@@ -231,4 +237,4 @@ MapsCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VK
 - **[Mapsforge](https://github.com/mapsforge/mapsforge)** draws the maps: LGPL-3.0, used unchanged from Maven Central. MapsCtrl's map style (`CtrlRenderTheme`) and symbols are its own.
 - **[BRouter](https://github.com/abrensch/brouter)** works out routes: MIT licence. Its routing core and the car, bike and foot profiles are included unchanged; the moped profile (`moped.brf`) is MapsCtrl's own, built on the car profile's structure in `brouter/` and `app/src/main/assets/brouter/` (see [brouter/LICENSE](brouter/LICENSE)).
 - **[AndroidSVG](https://github.com/BigBadaboom/androidsvg)** (Apache 2.0) draws the map symbols. **SQLite** (public domain), bundled through AndroidX's sqlite-bundled, reads the search data (Android's own SQLite lacks the R-tree and full-text modules it needs). AndroidX, Jetpack Compose, Material 3 and Kotlin libraries are Apache 2.0.
-- **Font**, bundled in the app (nothing is downloaded): [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the SIL Open Font License 1.1 ([FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)). Everything else uses your phone's own font.
+- **Fonts**: none bundled; the app uses your phone's own fonts.

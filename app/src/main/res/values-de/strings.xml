@@ -368,8 +368,6 @@
     <string name="lib_sqlite">Liest die Offline-Suchdaten</string>
     <string name="lic_public_domain">Gemeinfrei</string>
     <string name="lib_kotlin">Sprache und Bibliotheken</string>
-    <string name="group_fonts">Schriften</string>
-    <string name="font_bundled">In der App enthalten</string>
     <string name="moped_notice">Mofa-Routen folgen den belgischen Regeln für ein Mofa der Klasse A (25 km/h): Radwege, wo es welche gibt, nie Autobahnen oder Kraftfahrstraßen und keine für Mofas gesperrten Straßen. MapsCtrl kann sich nur nach den Kartendaten richten: Prüfe die Route anhand der örtlichen Regeln und der Verkehrsschilder, sie haben immer Vorrang.</string>
     <string name="route_options">Routenoptionen</string>
     <string name="route_avoiding">Vermeidet %1$s</string>

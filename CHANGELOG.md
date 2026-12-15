@@ -4,11 +4,24 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## Unreleased
+## v0.16.2 (2026-12-16)
+
+Checked on a phone (Android 17) without downloaded maps and with location denied: the map screen, You and Settings, Back, large text and display size, and landscape. Search, routing and navigation need a downloaded map and were not checked on the phone.
+
+### Fixed
+- **The map buttons are never covered.** With large text (or a long place sheet) the "no maps" card or the place sheet could cover the zoom and location buttons; they now sit in the space between the top bar and what is at the bottom.
+- **A "geo:" link is taken once.** MapsCtrl took the link it was opened with again whenever its screen was recreated (after a change of language or text size, or when coming back after Android closed it in the background); each link is now taken exactly once.
+- **Large text and display size: every tab fits.** The selected tab's label now gives way (it is left out when it doesn't fit whole) instead of pushing the last tab out of the bar; the bar no longer adds a second side margin. The tab keeps its name for TalkBack.
+- **Settings switches show their whole explanation** instead of cutting it after three lines.
+- **Empty and error messages stay clear of the tab bar** and scroll when they don't fit.
+- **Landscape: You, Settings and Licences keep clear of the navigation buttons and the camera cutout.** The background still runs edge to edge.
+- **Quick double Back can't leave an empty screen** (Back is ignored while a screen is still opening, and never closes the first one).
+- **No stale font credits.** Licences no longer lists Space Grotesk and JetBrains Mono: since 0.16.0 the app uses your phone's fonts.
 
 ### Documentation
 - README: the Ctrl series table now lists DiagCtrl, the new offline phone test and report app. Docs only; the app itself is unchanged.
 - README: the Ctrl series table now lists AuthCtrl, the new offline two-factor authenticator (TOTP, HOTP, Steam, Yandex and mOTP codes in an encrypted vault, with Aegis-compatible backups). Docs only; the app itself is unchanged.
+- README: MapsCtrl bundles no fonts, so the font licence note and file are gone.
 
 ## v0.16.1 (2026-12-04)
 

@@ -361,8 +361,6 @@
     <string name="lib_sqlite">Leest de offline zoekgegevens</string>
     <string name="lic_public_domain">Publiek domein</string>
     <string name="lib_kotlin">Taal en bibliotheken</string>
-    <string name="group_fonts">Lettertypes</string>
-    <string name="font_bundled">Meegeleverd in de app</string>
     <string name="moped_notice">Bromfietsroutes volgen de Belgische regels voor een bromfiets klasse A (25 km/h): fietspaden waar die er zijn, nooit autosnelwegen of autowegen, en geen wegen die voor bromfietsen verboden zijn. MapsCtrl kan alleen op de kaartgegevens afgaan: controleer de route aan de plaatselijke regels en de verkeersborden, die gaan altijd voor.</string>
     <string name="route_options">Route-opties</string>
     <string name="route_avoiding">Vermijdt %1$s</string>

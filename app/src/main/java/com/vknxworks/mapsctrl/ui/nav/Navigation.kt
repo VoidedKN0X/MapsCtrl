@@ -1,4 +1,9 @@
 package com.vknxworks.mapsctrl.ui.nav
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
 
 import com.vknxworks.mapsctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
@@ -54,8 +59,18 @@ import kotlinx.serialization.Serializable
 open class Navigator(val nav: NavHostController) {
     fun navigate(route: Any) = nav.navigate(route) { launchSingleTop = true }
 
+    /**
+     * Back from a pushed screen. Ignored while a navigation is still running (a second tap, or Space on a still-focused
+     * back button, arrives while the previous screen animates out) and on the root screen: popping the root left an
+     * empty NavHost (a blank screen).
+     */
     open fun back() {
-        nav.popBackStack()
+        if (shouldPop(nav.previousBackStackEntry != null, nav.currentBackStackEntry?.lifecycle?.currentState == androidx.lifecycle.Lifecycle.State.RESUMED)) nav.popBackStack()
+    }
+
+    companion object {
+        /** Whether Back may pop: there is a screen under this one, and this one has finished arriving. */
+        fun shouldPop(hasPrevious: Boolean, currentResumed: Boolean): Boolean = hasPrevious && currentResumed
     }
 }
 
@@ -83,7 +98,9 @@ fun AppRoot() {
 
 @Composable
 private fun Page(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().pulseBackground()) { content() }
+    // Sideways, the navigation buttons and the camera cutout sit at the left or right edge: the page keeps clear of
+    // them (its background still runs edge to edge).
+    Box(Modifier.fillMaxSize().pulseBackground().windowInsetsPadding(sideInsets())) { content() }
 }
 
 /**
@@ -121,3 +138,9 @@ private fun UnreadableSaved() {
         }
     }
 }
+
+/** The navigation bar and the display cutout when they sit at the left or right edge (phone on its side). */
+@Composable
+internal fun sideInsets(): androidx.compose.foundation.layout.WindowInsets =
+    androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
+        .only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)

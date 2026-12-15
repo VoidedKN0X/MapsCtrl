@@ -1,4 +1,5 @@
 package com.vknxworks.mapsctrl.ui.components
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.mapsctrl.ui.theme.glass
 
 import com.vknxworks.mapsctrl.ui.theme.PulseColors
@@ -268,7 +269,8 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                // A switch's explanation is read before turning it on or off: never cut short.
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -353,7 +355,16 @@ fun MessageView(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+    // Clear of the floating bottom bar, and scrolling when large text or a short window doesn't fit it all.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize().bottomClearance(0.dp)) {
+        // Inside a parent that already scrolls (unbounded height), no scrolling of its own: nested scrolling crashes.
+        val minHeight = maxHeight
+        val scroll = if (constraints.hasBoundedHeight) {
+            Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = minHeight)
+        } else {
+            Modifier
+        }
+    Box(Modifier.fillMaxWidth().then(scroll).padding(32.dp), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 360.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -384,6 +395,7 @@ fun MessageView(
                 PillButton(actionLabel, onAction)
             }
         }
+    }
     }
 }
 

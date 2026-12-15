@@ -1,4 +1,5 @@
 package com.vknxworks.mapsctrl.ui.home
+import androidx.compose.ui.layout.onSizeChanged
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -95,10 +96,16 @@ fun MapOverlay(
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     // The camera changes on every frame while the map moves; collected here so only this overlay follows it.
     val camera by controller.camera.collectAsStateWithLifecycle()
+    // The heights of the top bar and of what sits at the bottom (place sheet, "no maps" card): the map buttons are
+    // centred in the space between, so a tall sheet (large text, a long address) never covers them.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var topHeight by remember { mutableStateOf(0.dp) }
+    var bottomHeight by remember { mutableStateOf(0.dp) }
     Box(Modifier.fillMaxSize()) {
         // Top: a soft fade from the background so the wordmark reads over any map.
         Column(
             Modifier
+                .onSizeChanged { topHeight = with(density) { it.height.toDp() } }
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(CtrlColors.Background.copy(alpha = 0.92f), CtrlColors.Background.copy(alpha = 0f))))
                 .statusBarsPadding()
@@ -113,6 +120,7 @@ fun MapOverlay(
         }
 
         // Right: compass, zoom, location.
+        Box(Modifier.fillMaxSize().padding(top = topHeight, bottom = bottomHeight)) {
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = Gutter),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -151,10 +159,13 @@ fun MapOverlay(
                 },
             )
         }
+        }
 
         // Bottom: scale and credit, then the place sheet or the "no maps" card.
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = LocalBottomClearance.current),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .onSizeChanged { bottomHeight = with(density) { it.height.toDp() } }
+                .navigationBarsPadding().padding(bottom = LocalBottomClearance.current),
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
                 ScaleBar(camera.metersPerPixel, settings.units, Modifier.weight(1f))

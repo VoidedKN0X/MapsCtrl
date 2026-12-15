@@ -47,10 +47,6 @@ fun LicencesScreen() {
                 GroupRow(stringResource(R.string.name_androidx), stringResource(R.string.lib_androidx), value = stringResource(R.string.lic_apache2), onClick = { open("https://developer.android.com/jetpack/androidx") })
                 GroupRow(stringResource(R.string.name_kotlin), stringResource(R.string.lib_kotlin), value = stringResource(R.string.lic_apache2), onClick = { open("https://kotlinlang.org") })
             }
-            Group(stringResource(R.string.group_fonts)) {
-                GroupRow(stringResource(R.string.name_space_grotesk), stringResource(R.string.font_bundled), value = stringResource(R.string.lic_ofl), onClick = { open("https://github.com/floriankarsten/space-grotesk") })
-                GroupRow(stringResource(R.string.name_jetbrains_mono), stringResource(R.string.font_bundled), value = stringResource(R.string.lic_ofl), onClick = { open("https://github.com/JetBrains/JetBrainsMono") })
-            }
         }
     }
 }

@@ -409,20 +409,15 @@
     <string name="name_sqlite" translatable="false">SQLite (AndroidX sqlite-bundled)</string>
     <string name="lic_public_domain">Public domain</string>
     <string name="lib_kotlin">Language and libraries</string>
-    <string name="group_fonts">Fonts</string>
-    <string name="font_bundled">Bundled in the app</string>
     <string name="name_mapsforge" translatable="false">Mapsforge</string>
     <string name="name_brouter" translatable="false">BRouter</string>
     <string name="name_androidsvg" translatable="false">AndroidSVG</string>
     <string name="name_androidx" translatable="false">AndroidX, Jetpack Compose, Material 3</string>
     <string name="name_kotlin" translatable="false">Kotlin, kotlinx.coroutines, kotlinx.serialization</string>
-    <string name="name_space_grotesk" translatable="false">Space Grotesk</string>
-    <string name="name_jetbrains_mono" translatable="false">JetBrains Mono</string>
     <string name="lic_gpl3" translatable="false">GPL-3.0</string>
     <string name="lic_lgpl3" translatable="false">LGPL-3.0</string>
     <string name="lic_mit" translatable="false">MIT</string>
     <string name="lic_apache2" translatable="false">Apache-2.0</string>
-    <string name="lic_ofl" translatable="false">OFL-1.1</string>
     <string name="lic_odbl" translatable="false">ODbL</string>
     <!-- Moped, route options, stops and other routes -->
     <string name="moped_notice">Moped routes follow the Belgian rules for a class A moped (25 km/h): cycle paths where there are any, never motorways or motor roads, and no roads closed to mopeds. MapsCtrl can only go by the map data: check the route against the local rules and the road signs, they always come first.</string>

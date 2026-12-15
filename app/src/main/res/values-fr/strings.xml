@@ -368,8 +368,6 @@
     <string name="lib_sqlite">Lit les données de recherche hors ligne</string>
     <string name="lic_public_domain">Domaine public</string>
     <string name="lib_kotlin">Langage et bibliothèques</string>
-    <string name="group_fonts">Polices</string>
-    <string name="font_bundled">Incluse dans l\'application</string>
     <string name="moped_notice">Les itinéraires en cyclomoteur suivent les règles belges pour un cyclomoteur classe A (25 km/h) : pistes cyclables là où il y en a, jamais d\'autoroutes ni de routes pour automobiles, et pas de routes interdites aux cyclomoteurs. MapsCtrl ne peut se fier qu\'aux données de la carte : vérifiez l\'itinéraire par rapport aux règles locales et à la signalisation, qui priment toujours.</string>
     <string name="route_options">Options d\'itinéraire</string>
     <string name="route_avoiding">Évite %1$s</string>
