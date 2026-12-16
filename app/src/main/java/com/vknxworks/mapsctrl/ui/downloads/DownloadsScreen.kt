@@ -195,7 +195,7 @@ private fun InstalledScreen(onAdd: () -> Unit) {
             CtrlSecondaryButton(onClick = { AppLock.expectReturn(); importer.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.weight(1f).height(56.dp)) {
                 Icon(Icons.Outlined.FileOpen, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.import_map), maxLines = 1)
+                Text(stringResource(R.string.import_map), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (installed.any { !it.imported }) {

@@ -117,7 +117,7 @@ fun NavigationOverlay(
                         Text(
                             if (p != null) fmt.distance(p.distanceToNext, settings.units) else "–",
                             style = CtrlType.Readout,
-                            maxLines = 1,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Readout.fontSize * 0.6f, maxFontSize = CtrlType.Readout.fontSize, stepSize = 1.sp),
                         )
                         Text(
                             if (state.follow) state.destination.name else if (hint != null) Instructions.title(fmt.words, hint) else state.destination.name,
@@ -241,7 +241,7 @@ private fun Readout(label: String, value: String, modifier: Modifier) {
     Column(modifier) {
         SectionLabel(label)
         Spacer(Modifier.height(4.dp))
-        Text(value, style = CtrlType.Data.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 1)
+        Text(value, style = CtrlType.Data.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 18.sp, stepSize = 1.sp))
     }
 }
 

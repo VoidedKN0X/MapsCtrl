@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.mapsctrl.R
@@ -252,7 +253,7 @@ private fun TrackSheet(track: SavedTrack, initialMode: TravelMode, onDismiss: ()
     var mode by remember { mutableStateOf(initialMode) }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Gutter).navigationBarsPadding()) {
-            Text(track.name, style = MaterialTheme.typography.titleLarge, maxLines = 2)
+            Text(track.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             Text(
                 listOfNotNull(fmt.distance(track.lengthMeters, settings.units), duration?.let { fmt.duration(it) }).joinToString(" · "),
@@ -275,7 +276,7 @@ private fun TrackSheet(track: SavedTrack, initialMode: TravelMode, onDismiss: ()
                         stringResource(modeLabel(m)),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (on) CtrlColors.OnAccent else CtrlColors.Text,
-                        maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.clip(CtrlShapes.Control).background(if (on) CtrlColors.Accent else CtrlColors.Raised)
                             .clickable { mode = m }.padding(horizontal = 12.dp, vertical = 8.dp),
                     )

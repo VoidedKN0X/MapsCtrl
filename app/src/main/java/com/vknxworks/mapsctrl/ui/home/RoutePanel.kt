@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.ui.unit.sp
 import com.vknxworks.mapsctrl.geo.ElevationProfile
 import com.vknxworks.mapsctrl.ui.common.ElevationChart
 import com.vknxworks.mapsctrl.ui.common.height
@@ -323,8 +324,8 @@ private fun AlternativesRow(plan: PlanState, settings: AppSettings) {
                         .clickable { c.planner.select(i) }
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                 ) {
-                    Text(fmt.duration(route.durationSeconds), style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1)
-                    Text(fmt.distance(route.distanceMeters, settings.units), style = MaterialTheme.typography.labelSmall, color = if (on) CtrlColors.OnAccent else CtrlColors.Muted, maxLines = 1)
+                    Text(fmt.duration(route.durationSeconds), style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 1.sp))
+                    Text(fmt.distance(route.distanceMeters, settings.units), style = MaterialTheme.typography.labelSmall, color = if (on) CtrlColors.OnAccent else CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelSmall.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.labelSmall.fontSize, stepSize = 1.sp))
                 }
             }
         }

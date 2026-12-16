@@ -134,7 +134,7 @@ fun SearchScreen(
             CtrlTextField(
                 value = state.query,
                 onValueChange = { state.query = it },
-                placeholder = { Text(title ?: stringResource(R.string.search_hint), maxLines = 1) },
+                placeholder = { Text(title ?: stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 trailingIcon = if (state.query.isNotEmpty()) {
                     { Icon(Icons.Outlined.Close, stringResource(R.string.clear), Modifier.clickable { state.query = "" }.padding(8.dp)) }
@@ -321,7 +321,7 @@ private fun Shortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
         Icon(icon, null, Modifier.size(22.dp), tint = if (place != null) CtrlColors.AccentText else CtrlColors.Muted)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(place?.name ?: stringResource(R.string.home_work_not_set), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

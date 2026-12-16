@@ -230,7 +230,7 @@ private fun Choice(text: String, on: Boolean, modifier: Modifier, onClick: () ->
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -461,7 +461,7 @@ private fun LineBadge(leg: TransitLeg) {
         val line = leg.line
         if (line != null) {
             Spacer(Modifier.width(4.dp))
-            Text(line, style = CtrlType.LabelStrong, color = fg, maxLines = 1)
+            Text(line, style = CtrlType.LabelStrong, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
