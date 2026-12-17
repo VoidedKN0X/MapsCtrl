@@ -19,6 +19,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <p>
 <img src=".github/assets/screenshots/1-map.png" width="200" alt="Map">
+<img src=".github/assets/screenshots/2-route.png" width="200" alt="Route">
+<img src=".github/assets/screenshots/3-place.png" width="200" alt="Place">
+<img src=".github/assets/screenshots/4-search.png" width="200" alt="Search">
 </p>
 
 ## Features
