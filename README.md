@@ -73,18 +73,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 **Automatic updates:** on your phone, tap the Obtainium button above. Install [Obtainium](https://github.com/ImranR98/Obtainium) first; the button adds MapsCtrl and installs every new release for you. If the button doesn't open the app, add `https://github.com/VoidedKN0X/MapsCtrl` in Obtainium by hand. If you use an F-Droid client with the CtrlF-Droid repository, MapsCtrl updates from there as well.
 
-## Getting started
-
-- **Maps:** tab **Downloads**, then **Add maps**. Turn **Search data** off if you only want to look at the map (it saves about a third of the space).
-- **Search:** tap the search bar. Type a name, a street with a house number, a category such as "pharmacy", or coordinates.
-- **A place:** tap a symbol or name on the map, or long-press anywhere for a pin.
-- **Route:** **Route to** on a place, choose car, moped, bike or foot. Tap **From** to start somewhere else than your position, **Add a stop** for a stop on the way, **Route options** for what to avoid, and **Other routes** under the result to compare routes. The first route in an area asks to download routing data.
-- **Public transport:** in route planning, pick **Transit**. **Change** sets a departure or arrival time; tap a journey to see its walks, lines, platforms and stops.
-- **Navigate:** **Start**. Tap the speaker to mute, **End** to stop.
-- **Hillshading:** the layers button on the map. Download terrain data for your maps under **Downloads > Terrain data**.
-- **Follow a track:** tab **Saved**, tap a track, pick how you travel and **Follow**. The same sheet shows its elevation profile.
-- **Settings** (profile picture, top right): units, map colours, voice, speed limit and camera warnings, over-speed alert, public transport, ETA sharing, and under **Privacy** the app lock, Hide in screenshots, Hide in recent apps and recent searches.
-
 ## Is it safe to install?
 
 - **Open source.** All of MapsCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -117,6 +105,18 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Maps:** tab **Downloads**, then **Add maps**. Turn **Search data** off if you only want to look at the map (it saves about a third of the space).
+- **Search:** tap the search bar. Type a name, a street with a house number, a category such as "pharmacy", or coordinates.
+- **A place:** tap a symbol or name on the map, or long-press anywhere for a pin.
+- **Route:** **Route to** on a place, choose car, moped, bike or foot. Tap **From** to start somewhere else than your position, **Add a stop** for a stop on the way, **Route options** for what to avoid, and **Other routes** under the result to compare routes. The first route in an area asks to download routing data.
+- **Public transport:** in route planning, pick **Transit**. **Change** sets a departure or arrival time; tap a journey to see its walks, lines, platforms and stops.
+- **Navigate:** **Start**. Tap the speaker to mute, **End** to stop.
+- **Hillshading:** the layers button on the map. Download terrain data for your maps under **Downloads > Terrain data**.
+- **Follow a track:** tab **Saved**, tap a track, pick how you travel and **Follow**. The same sheet shows its elevation profile.
+- **Settings** (profile picture, top right): units, map colours, voice, speed limit and camera warnings, over-speed alert, public transport, ETA sharing, and under **Privacy** the app lock, Hide in screenshots, Hide in recent apps and recent searches.
+
 ## Privacy
 
 **Telemetry-free.** MapsCtrl has no analytics, crash reporting, usage stats or tracking of any kind, and no account.
@@ -137,6 +137,10 @@ MapsCtrl connects to these servers, and only when you start it:
 - Your saved places and tracks are also encrypted in that storage (AES-256-GCM, with a key that's protected by the phone's secure hardware and never leaves the phone), so a copy of MapsCtrl's files taken off the phone doesn't show them. Downloaded maps, search, routing and terrain data and your settings are not encrypted. GPX exports are ordinary files: keep them somewhere safe yourself. Because the key stays on the phone, an older version of MapsCtrl can't read the encrypted file; export to GPX before going back to one.
 - With the **app lock** on, MapsCtrl's screens stay covered until you enter your app PIN (or fingerprint). The PIN itself is never stored: it's checked with a slow key derivation and a key in the phone's secure hardware, and wrong PINs make you wait longer and longer. The lock covers the screens only; navigation, the navigation notification and ETA sharing go on while locked.
 - The Support, Report a bug, Source code and Licence links, and websites on a place sheet, open in your browser only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/MapsCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How MapsCtrl is made
 
@@ -229,7 +233,7 @@ Native apps for self-hosted services and everyday tools, all with the same desig
 | WakeCtrl | Keep the screen awake, per app or while charging | [WakeCtrl](https://github.com/VoidedKN0X/WakeCtrl) | – |
 | WrtCtrl | Manage your OpenWrt router | [WrtCtrl](https://github.com/VoidedKN0X/WrtCtrl) | [WrtCtrl-Linux](https://github.com/VoidedKN0X/WrtCtrl-Linux) |
 
-## Licence and credits
+## License and credits
 
 MapsCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
