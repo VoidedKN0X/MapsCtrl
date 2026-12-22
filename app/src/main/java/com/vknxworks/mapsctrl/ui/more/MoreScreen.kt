@@ -1,5 +1,7 @@
 package com.vknxworks.mapsctrl.ui.more
 
+import com.vknxworks.mapsctrl.ui.home.TAB_MORE
+import com.vknxworks.mapsctrl.ui.nav.ScrollToTopOnReselect
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,7 +55,9 @@ fun MoreScreen(onGoTo: (Place) -> Unit) {
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     var coords by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).bottomClearance()) {
+    val page = rememberScrollState()
+    ScrollToTopOnReselect(TAB_MORE, page)
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(page).bottomClearance()) {
         TabTitle(stringResource(R.string.tab_more))
         Group(stringResource(R.string.group_tools)) {
             GroupRow(stringResource(R.string.goto_coords), stringResource(R.string.goto_coords_subtitle), icon = Icons.Outlined.MyLocation, showChevron = true, onClick = { coords = true })

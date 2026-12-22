@@ -34,7 +34,11 @@
     <string name="place_saved">Enregistré</string>
     <string name="place_removed">Retiré des lieux enregistrés</string>
     <string name="copied">Copié</string>
-    <string name="more_details">%1$d détails de plus</string>
+    <plurals name="more_details">
+        <item quantity="one">%1$d détail de plus</item>
+        <item quantity="many">%1$d détails de plus</item>
+        <item quantity="other">%1$d détails de plus</item>
+    </plurals>
     <string name="detail_wheelchair">Accès fauteuil roulant : %1$s</string>
     <string name="wheelchair_yes">oui</string>
     <string name="wheelchair_no">non</string>
@@ -73,9 +77,21 @@
     <string name="route_start_search_hint">Rechercher un lieu ou saisir des coordonnées</string>
     <string name="route_data_label">Données d\'itinéraire</string>
     <string name="route_data_title">Téléchargez d\'abord les données d\'itinéraire</string>
-    <string name="route_data_body">Cet itinéraire nécessite %1$d tuile(s) d\'itinéraire de brouter.de, %2$s au total. Elles couvrent de grandes zones : un seul téléchargement sert pour de nombreux itinéraires.</string>
-    <string name="route_data_body_checking">Cet itinéraire nécessite %1$d tuile(s) d\'itinéraire de brouter.de. Vérification de la taille…</string>
-    <string name="route_data_body_unknown">Cet itinéraire nécessite %1$d tuile(s) d\'itinéraire de brouter.de. La taille n\'a pas pu être vérifiée ; elles font généralement 50 à 300 Mo chacune.</string>
+    <plurals name="route_data_body">
+        <item quantity="one">Cet itinéraire nécessite %1$d tuile d\'itinéraire de brouter.de, %2$s. Elle couvre une grande zone : un seul téléchargement sert pour de nombreux itinéraires.</item>
+        <item quantity="many">Cet itinéraire nécessite %1$d tuiles d\'itinéraire de brouter.de, %2$s au total. Elles couvrent de grandes zones : un seul téléchargement sert pour de nombreux itinéraires.</item>
+        <item quantity="other">Cet itinéraire nécessite %1$d tuiles d\'itinéraire de brouter.de, %2$s au total. Elles couvrent de grandes zones : un seul téléchargement sert pour de nombreux itinéraires.</item>
+    </plurals>
+    <plurals name="route_data_body_checking">
+        <item quantity="one">Cet itinéraire nécessite %1$d tuile d\'itinéraire de brouter.de. Vérification de la taille…</item>
+        <item quantity="many">Cet itinéraire nécessite %1$d tuiles d\'itinéraire de brouter.de. Vérification de la taille…</item>
+        <item quantity="other">Cet itinéraire nécessite %1$d tuiles d\'itinéraire de brouter.de. Vérification de la taille…</item>
+    </plurals>
+    <plurals name="route_data_body_unknown">
+        <item quantity="one">Cet itinéraire nécessite %1$d tuile d\'itinéraire de brouter.de. La taille n\'a pas pu être vérifiée ; une tuile fait généralement 50 à 300 Mo.</item>
+        <item quantity="many">Cet itinéraire nécessite %1$d tuiles d\'itinéraire de brouter.de. La taille n\'a pas pu être vérifiée ; elles font généralement 50 à 300 Mo chacune.</item>
+        <item quantity="other">Cet itinéraire nécessite %1$d tuiles d\'itinéraire de brouter.de. La taille n\'a pas pu être vérifiée ; elles font généralement 50 à 300 Mo chacune.</item>
+    </plurals>
     <string name="route_data_missing_on_server">brouter.de n\'a pas de données d\'itinéraire pour une partie de cet itinéraire.</string>
     <string name="route_data_download">Télécharger</string>
     <string name="route_data_download_size">Télécharger %1$s</string>

@@ -41,7 +41,10 @@
     <string name="place_saved">Saved</string>
     <string name="place_removed">Removed from Saved</string>
     <string name="copied">Copied</string>
-    <string name="more_details">%1$d more details</string>
+    <plurals name="more_details">
+        <item quantity="one">%1$d more detail</item>
+        <item quantity="other">%1$d more details</item>
+    </plurals>
     <string name="detail_wheelchair">Wheelchair access: %1$s</string>
     <string name="wheelchair_yes">yes</string>
     <string name="wheelchair_no">no</string>
@@ -84,9 +87,18 @@
     <string name="route_start_search_hint">Search a place or type coordinates</string>
     <string name="route_data_label">Routing data</string>
     <string name="route_data_title">Download routing data first</string>
-    <string name="route_data_body">This route needs %1$d routing tile(s) from brouter.de, %2$s in all. They cover large areas, so one download serves many routes.</string>
-    <string name="route_data_body_checking">This route needs %1$d routing tile(s) from brouter.de. Checking the size…</string>
-    <string name="route_data_body_unknown">This route needs %1$d routing tile(s) from brouter.de. The size couldn\'t be checked; they are usually 50 to 300 MB each.</string>
+    <plurals name="route_data_body">
+        <item quantity="one">This route needs %1$d routing tile from brouter.de, %2$s. It covers a large area, so one download serves many routes.</item>
+        <item quantity="other">This route needs %1$d routing tiles from brouter.de, %2$s in all. They cover large areas, so one download serves many routes.</item>
+    </plurals>
+    <plurals name="route_data_body_checking">
+        <item quantity="one">This route needs %1$d routing tile from brouter.de. Checking the size…</item>
+        <item quantity="other">This route needs %1$d routing tiles from brouter.de. Checking the size…</item>
+    </plurals>
+    <plurals name="route_data_body_unknown">
+        <item quantity="one">This route needs %1$d routing tile from brouter.de. The size couldn\'t be checked; a tile is usually 50 to 300 MB.</item>
+        <item quantity="other">This route needs %1$d routing tiles from brouter.de. The size couldn\'t be checked; they are usually 50 to 300 MB each.</item>
+    </plurals>
     <string name="route_data_missing_on_server">brouter.de has no routing data for part of this route.</string>
     <string name="route_data_download">Download</string>
     <string name="route_data_download_size">Download %1$s</string>

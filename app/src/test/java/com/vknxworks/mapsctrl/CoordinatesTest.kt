@@ -83,4 +83,17 @@ class CoordinatesTest {
         assertNull(Coordinates.geoUriLabel("geo:51.03,3.71"))
         assertNull(Coordinates.geoUriLabel("geo:51.03,3.71?q=51.03,3.71()"))
     }
+
+    @Test
+    fun geoUriZoom() {
+        assertEquals(11, Coordinates.geoUriZoom("geo:62.15,-6.95?z=11"))
+        assertEquals(15, Coordinates.geoUriZoom("geo:62.15,-6.95?q=62.15,-6.95(Harbour)&z=15"))
+        assertEquals(13, Coordinates.geoUriZoom("geo:62.15,-6.95?z=12.6"))
+        // Kept within what the map can show.
+        assertEquals(20, Coordinates.geoUriZoom("geo:62.15,-6.95?z=99"))
+        assertEquals(2, Coordinates.geoUriZoom("geo:62.15,-6.95?z=0"))
+        assertNull(Coordinates.geoUriZoom("geo:62.15,-6.95"))
+        assertNull(Coordinates.geoUriZoom("geo:62.15,-6.95?z=far"))
+        assertNull(Coordinates.geoUriZoom("geo:62.15,-6.95?q=z=3"))
+    }
 }

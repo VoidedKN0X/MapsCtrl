@@ -60,9 +60,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,9 +115,13 @@ fun RoutePanel(
     onPickStop: () -> Unit,
     onAskLocation: () -> Unit,
     onStart: () -> Unit,
+    /** The heights in pixels of the card at the top and the card at the bottom, so the map can show a route between them. */
+    onPanels: (top: Int, bottom: Int) -> Unit = { _, _ -> },
 ) {
     val c = LocalContext.current.container
     val fmt = rememberFmt()
+    var topPx by remember { mutableStateOf(0) }
+    var bottomPx by remember { mutableStateOf(0) }
     var choosingStart by remember { mutableStateOf(false) }
     var addingStop by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf(false) }
@@ -124,7 +130,7 @@ fun RoutePanel(
         // Keeps the status bar readable over a light map.
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(CtrlColors.Background.copy(alpha = 0.85f)))
         // ---- Top: from / to / mode ----
-        CtrlCard(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Gutter, vertical = 8.dp)) {
+        CtrlCard(Modifier.onSizeChanged { topPx = it.height; onPanels(topPx, bottomPx) }.fillMaxWidth().statusBarsPadding().padding(horizontal = Gutter, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = { c.planner.close() }, size = 40.dp)
                 Spacer(Modifier.width(12.dp))
@@ -189,7 +195,7 @@ fun RoutePanel(
         LaunchedEffect(settings.transitEnabled) { if (!settings.transitEnabled && plan.transit) c.planner.setMode(plan.mode) }
 
         // ---- Bottom: status and Start ----
-        CtrlCard(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp)) {
+        CtrlCard(Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomPx = it.height; onPanels(topPx, bottomPx) }.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp)) {
             if (plan.transit && plan.status != PlanStatus.NoLocation) {
                 TransitResults(plan)
             } else when (val s = plan.status) {
@@ -216,10 +222,10 @@ fun RoutePanel(
                     Spacer(Modifier.height(4.dp))
                     val total = s.sizes?.values?.sum()
                     val body = when {
-                        s.sizes == null -> stringResource(R.string.route_data_body_checking, s.tiles.size)
-                        s.sizeError -> stringResource(R.string.route_data_body_unknown, s.tiles.size)
+                        s.sizes == null -> pluralStringResource(R.plurals.route_data_body_checking, s.tiles.size, s.tiles.size)
+                        s.sizeError -> pluralStringResource(R.plurals.route_data_body_unknown, s.tiles.size, s.tiles.size)
                         s.sizes.size < s.tiles.size -> stringResource(R.string.route_data_missing_on_server)
-                        else -> stringResource(R.string.route_data_body, s.tiles.size, fmt.bytes(total ?: 0))
+                        else -> pluralStringResource(R.plurals.route_data_body, s.tiles.size, s.tiles.size, fmt.bytes(total ?: 0))
                     }
                     Text(body, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     Text(s.tiles.sorted().joinToString("  "), style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.padding(top = 6.dp))

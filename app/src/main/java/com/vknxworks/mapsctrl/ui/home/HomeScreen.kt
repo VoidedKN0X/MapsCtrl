@@ -1,4 +1,8 @@
 package com.vknxworks.mapsctrl.ui.home
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.vknxworks.mapsctrl.ui.nav.OnTabReselect
+import com.vknxworks.mapsctrl.ui.nav.TabReselect
 import com.vknxworks.mapsctrl.ui.theme.islandSource
 import com.vknxworks.mapsctrl.ui.theme.EggKind
 import com.vknxworks.mapsctrl.ui.theme.rememberEgg
@@ -53,6 +57,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -111,6 +116,29 @@ class HomeState {
     var pickStop by mutableStateOf(false)
     /** While navigating: you moved the map yourself, so it stops following until "Recenter". */
     var navPanned by mutableStateOf(false)
+
+    companion object {
+        /** The tab and the place whose sheet is open, as plain values Android can keep. */
+        val Saver = listSaver<HomeState, Any?>(
+            save = { s ->
+                val p = s.selected
+                listOf(s.tab, p?.name, p?.point?.lat, p?.point?.lon, p?.category, p?.savedId, p?.tags?.flatMap { listOf(it.key, it.value) }?.let { ArrayList(it) })
+            },
+            restore = { v ->
+                HomeState().apply {
+                    tab = v[0] as Int
+                    val name = v[1] as String?
+                    val lat = v[2] as Double?
+                    val lon = v[3] as Double?
+                    if (name != null && lat != null && lon != null) {
+                        @Suppress("UNCHECKED_CAST")
+                        val tags = (v[6] as? List<String>).orEmpty().chunked(2).filter { it.size == 2 }.associate { it[0] to it[1] }
+                        selected = Place(name, LatLon(lat, lon), tags, v[4] as String?, v[5] as String?)
+                    }
+                }
+            },
+        )
+    }
 }
 
 const val TAB_MAP = 0
@@ -152,7 +180,8 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
-    val state = remember { HomeState() }
+    // Kept when Android rebuilds the screen (a change of language or text size): the tab and the open place stay.
+    val state = rememberSaveable(saver = HomeState.Saver) { HomeState() }
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val plan by c.planner.state.collectAsStateWithLifecycle()
     val nav by c.navigation.state.collectAsStateWithLifecycle()
@@ -242,7 +271,16 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     }
     // Show a new route whole (not when you only pick another of the routes found).
     val first = (plan.status as? PlanStatus.Ready)?.route
-    LaunchedEffect(first) { if (first != null && nav == null) controller.fit(first.points) }
+    // Between the planning card at the top and the route card at the bottom, as tall as they really are (they grow
+    // with stops, large text and the route's details), with room for the pins at both ends.
+    val routePanels = remember { IntArray(2) }
+    LaunchedEffect(first) {
+        if (first != null && nav == null) {
+            // The route card only gets its final height once it shows this route: wait for that layout.
+            repeat(3) { withFrameNanos { } }
+            controller.fitBetween(first.points, routePanels[0], routePanels[1])
+        }
+    }
 
     // Your position and heading on the map, and the map following you.
     PositionFeed(controller, state, navigating = nav != null)
@@ -315,11 +353,14 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
             p != null && !(p.lat == 0.0 && p.lon == 0.0) -> {
                 val label = Coordinates.geoUriLabel(uri)
                 state.selected = Place(label ?: p.format(), p)
-                controller.moveTo(p, 16, lift = 0.22)
+                // The link's own zoom ("?z=11") when it names one.
+                controller.moveTo(p, Coordinates.geoUriZoom(uri) ?: 16, lift = 0.22)
             }
             q != null -> { state.query = q; state.searchOpen = true }
         }
     }
+    // The Map tab tapped again: back to your position, like the button for it (only once the app may see it).
+    OnTabReselect(TAB_MAP) { if (hasPermission && nav == null && state.follow == Follow.OFF) state.follow = Follow.FOLLOW }
     LaunchedEffect(openTab) { openTab?.let { state.tab = it; c.openTab.value = null } }
 
     BackHandler(state.searchOpen || state.selected != null || state.pickStart || state.pickStop || plan.destination != null || state.tab != TAB_MAP) {
@@ -376,6 +417,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
                         c.planner.close()
                         state.selected = null
                     },
+                    onPanels = { top, bottom -> routePanels[0] = top; routePanels[1] = bottom },
                 )
                 state.tab == TAB_MAP -> MapOverlay(
                     state = state,
@@ -434,7 +476,8 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
             CtrlBottomBar(
                 items = tabs,
                 selectedIndex = state.tab,
-                onSelect = { state.tab = it },
+                // The tab you're already on: its page goes back to the top (the map goes back to your position).
+                onSelect = { if (it == state.tab) TabReselect.fire(it) else state.tab = it },
                 modifier = Modifier.navigationBarsPadding().padding(start = Gutter, end = Gutter, bottom = 12.dp),
             )
         }

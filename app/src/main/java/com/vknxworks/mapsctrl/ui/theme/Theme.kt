@@ -296,7 +296,7 @@ fun MapsCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
             shapes = AppShapes,
         ) {
             // Text without its own colour uses the Ctrl text colour, on every surface.
-            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.Text, content = content)
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.Text, content = { NoKeyboardLearning(content) })
         }
     }
 }

@@ -1,5 +1,9 @@
 package com.vknxworks.mapsctrl.ui.saved
 
+import androidx.compose.foundation.layout.heightIn
+import com.vknxworks.mapsctrl.ui.components.ButtonRow
+import com.vknxworks.mapsctrl.ui.home.TAB_SAVED
+import com.vknxworks.mapsctrl.ui.nav.ScrollToTopOnReselect
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -122,7 +126,9 @@ fun SavedScreen(onShow: (Place) -> Unit, onShowTrack: (List<LatLon>) -> Unit, on
         }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).bottomClearance()) {
+    val page = rememberScrollState()
+    ScrollToTopOnReselect(TAB_SAVED, page)
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(page).bottomClearance()) {
         TabTitle(stringResource(R.string.tab_saved))
 
         Group(stringResource(R.string.group_recording), footer = if (!c.location.hasPermission()) stringResource(R.string.recording_needs_location) else null) {
@@ -191,12 +197,12 @@ fun SavedScreen(onShow: (Place) -> Unit, onShowTrack: (List<LatLon>) -> Unit, on
             }
         }
 
-        Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CtrlButton(stringResource(R.string.gpx_import), onClick = { AppLock.expectReturn(); importer.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")) }, icon = Icons.Outlined.FileDownload, modifier = Modifier.weight(1f))
-            CtrlSecondaryButton(onClick = { exportOnly = null; AppLock.expectReturn(); exporter.launch("MapsCtrl.gpx") }, enabled = places.isNotEmpty() || tracks.isNotEmpty(), modifier = Modifier.weight(1f).height(56.dp)) {
+        ButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
+            CtrlButton(stringResource(R.string.gpx_import), onClick = { AppLock.expectReturn(); importer.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")) }, icon = Icons.Outlined.FileDownload)
+            CtrlSecondaryButton(onClick = { exportOnly = null; AppLock.expectReturn(); exporter.launch("MapsCtrl.gpx") }, enabled = places.isNotEmpty() || tracks.isNotEmpty(), modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(Icons.Outlined.FileUpload, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.gpx_export))
+                Text(stringResource(R.string.gpx_export), maxLines = 1, softWrap = false)
             }
         }
     }

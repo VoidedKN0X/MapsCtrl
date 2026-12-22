@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.home
 
+import com.vknxworks.mapsctrl.ui.components.ButtonRow
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -47,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -109,8 +111,9 @@ fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
             CtrlSquareButton(Icons.Outlined.Close, stringResource(R.string.close), onClick = onClose, size = 40.dp)
         }
         Spacer(Modifier.size(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            CtrlButton(stringResource(R.string.route_to), onClick = onRoute, icon = Icons.Outlined.Directions, modifier = Modifier.weight(1f))
+        // With large text or long words "Route to" gets a line to itself: no label is cut short.
+        ButtonRow(Modifier.fillMaxWidth(), equal = false) {
+            CtrlButton(stringResource(R.string.route_to), onClick = onRoute, icon = Icons.Outlined.Directions)
             CtrlSecondaryButton(onClick = {
                 scope.launch {
                     if (savedEntry != null) {
@@ -124,12 +127,12 @@ fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
             }, modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(if (savedEntry != null) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, Modifier.size(20.dp), tint = if (savedEntry != null) CtrlColors.AccentText else CtrlColors.Text)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (savedEntry != null) R.string.saved else R.string.save))
+                Text(stringResource(if (savedEntry != null) R.string.saved else R.string.save), maxLines = 1, softWrap = false)
             }
             CtrlSquareButton(Icons.Outlined.Share, stringResource(R.string.share), onClick = { share(context, place) }, size = 56.dp)
         }
         // Home and Work: the shortcuts on the search screen.
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        ButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp), spacing = 4.dp) {
             for ((role, label, isLabel) in listOf(
                 Triple(SavedPlace.ROLE_HOME, R.string.set_as_home, R.string.is_home),
                 Triple(SavedPlace.ROLE_WORK, R.string.set_as_work, R.string.is_work),
@@ -142,7 +145,7 @@ fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
                 }) {
                     Icon(if (role == SavedPlace.ROLE_HOME) Icons.Outlined.Home else Icons.Outlined.Work, null, Modifier.size(18.dp), tint = if (has) CtrlColors.AccentText else CtrlColors.Muted)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(if (has) isLabel else label), color = if (has) CtrlColors.AccentText else CtrlColors.Text)
+                    Text(stringResource(if (has) isLabel else label), color = if (has) CtrlColors.AccentText else CtrlColors.Text, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -155,7 +158,7 @@ fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
             for (d in shown) DetailRow(d.icon, d.text, onClick = d.action?.let { a -> { a(context) } })
             if (details.size > 3 && !expanded) {
                 Text(
-                    stringResource(R.string.more_details, details.size - 3),
+                    pluralStringResource(R.plurals.more_details, details.size - 3, details.size - 3),
                     style = MaterialTheme.typography.labelLarge,
                     color = CtrlColors.AccentText,
                     modifier = Modifier.fillMaxWidth().clickable { expanded = true }.padding(vertical = 10.dp),
@@ -200,7 +203,7 @@ private fun details(context: Context, p: Place): List<Detail> {
     val skip = setOf("name", "opening_hours", "phone", "contact:phone", "website", "contact:website", "url", "cuisine", "wheelchair", "source", "note:name")
     t.filterKeys { k -> k !in skip && !k.startsWith("addr:") && !k.startsWith("name:") && !k.startsWith("wikidata") && !k.startsWith("wikimedia") && !k.contains("wikipedia") && !k.startsWith("brand:") && !k.startsWith("source:") && !k.startsWith("check_date") }
         .toSortedMap()
-        .forEach { (k, v) -> out += Detail(Icons.Outlined.Info, "${k.replace('_', ' ')}: ${v.replace('_', ' ')}") }
+        .forEach { (k, v) -> out += Detail(Icons.Outlined.Info, "${k.replace('_', ' ').replaceFirstChar { it.uppercase() }}: ${v.replace('_', ' ')}") }
     return out
 }
 
@@ -235,7 +238,12 @@ private fun open(context: Context, intent: Intent) {
 }
 
 private fun copy(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(text, text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
+        // Marked sensitive: a place or coordinates you copy stay out of clipboard previews and keyboard suggestions.
+        ClipData.newPlainText(text, text).apply {
+            description.extras = android.os.PersistableBundle().apply { putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        },
+    )
     Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
 }
 

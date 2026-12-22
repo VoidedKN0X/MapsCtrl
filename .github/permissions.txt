@@ -1,0 +1,10 @@
+# The permissions MapsCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.ACCESS_COARSE_LOCATION  # your position on the map (asked when you tap the position button)
+android.permission.ACCESS_FINE_LOCATION  # exact position for navigation and track recording
+android.permission.FOREGROUND_SERVICE  # navigation, recording and downloads keep going with the screen off
+android.permission.FOREGROUND_SERVICE_DATA_SYNC  # map, routing and terrain downloads you started
+android.permission.FOREGROUND_SERVICE_LOCATION  # navigation and track recording in the background
+android.permission.HIDE_OVERLAY_WINDOWS  # no other app can draw over the lock and PIN screens
+android.permission.INTERNET  # downloads you agree to, and the optional online features
+android.permission.USE_BIOMETRIC  # fingerprint unlock of the app lock

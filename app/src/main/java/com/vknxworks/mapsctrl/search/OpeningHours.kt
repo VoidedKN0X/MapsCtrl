@@ -1,6 +1,7 @@
 package com.vknxworks.mapsctrl.search
 
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
@@ -10,10 +11,11 @@ import java.time.LocalDateTime
  * Understood: `24/7`; rules separated by `;` where a later rule replaces an earlier one for its days; extra rules
  * after `, ` that add to a day; weekdays and ranges (`Mo-Fr`, `Sa,Su`, `Fr-Mo`); times and lists of times
  * (`08:00-12:00,13:30-18:00`), times past midnight (`18:00-02:00`, `22:00-26:00`); `off` and `closed`; a weekday
- * rule without times (open all day). Public and school holidays (`PH`, `SH`) can't be known offline: those parts
- * are skipped, as if today were not a holiday.
+ * rule without times (open all day); months and dates in front of a rule (`Apr-Sep 10:00-18:00`, `Nov-Feb`,
+ * `Dec 25 off`, `Dec 24-26`, `Dec 24-Jan 02`, `Jan 01,Dec 25 off`, with or without a colon after them). Public
+ * and school holidays (`PH`, `SH`) can't be known offline: those parts are skipped, as if today were not a holiday.
  *
- * Anything else (months, dates, week numbers, "sunrise", open ends with `+`, comments, `||` fallbacks) gives
+ * Anything else (years, week numbers, `easter`, "sunrise", open ends with `+`, comments, `||` fallbacks) gives
  * null: MapsCtrl can't tell, and says so instead of guessing.
  */
 object OpeningHours {
@@ -21,7 +23,23 @@ object OpeningHours {
     private val TIME = Regex("""^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$""")
     private val ADDITIONAL = Regex("""(?<=\d|off|closed),\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)\b)""")
 
-    private class Rule(val days: Set<Int>?, val spans: List<IntRange>?, val additive: Boolean, val holidayOnly: Boolean)
+    private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    private const val MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    /** A day is never the hour of a time: "Jan 10:00-12:00" is all of January, from ten. */
+    private const val DAY = "(?: \\d{1,2}(?!:\\d|\\d))"
+    private const val DATE_SPAN = "$MONTH$DAY?(?:-(?:$MONTH$DAY?|\\d{1,2}(?!:\\d|\\d)))?"
+    /** The months and dates in front of a rule, and what follows them. */
+    private val DATES = Regex("""^($DATE_SPAN(?:,\s*$DATE_SPAN)*)(?::|\s|$)\s*(.*)$""")
+    private val DATE_PARTS = Regex("""^($MONTH)(?: (\d{1,2}))?(?:-(?:($MONTH)(?: (\d{1,2}))?|(\d{1,2})))?$""")
+
+    /** [dates]: spans of days of the year as month * 100 + day, first to last; a span may run over New Year. */
+    private class Rule(val days: Set<Int>?, val spans: List<IntRange>?, val additive: Boolean, val holidayOnly: Boolean, val dates: List<Pair<Int, Int>>? = null) {
+        fun onDate(date: LocalDate): Boolean {
+            val all = dates ?: return true
+            val d = date.monthValue * 100 + date.dayOfMonth
+            return all.any { (from, to) -> if (from <= to) d in from..to else d >= from || d <= to }
+        }
+    }
 
     /** True when open at [at], false when closed, null when the hours can't be read. */
     fun isOpen(spec: String?, at: LocalDateTime): Boolean? {
@@ -36,21 +54,21 @@ object OpeningHours {
         }
         if (rules.isEmpty()) return null
         val minute = at.hour * 60 + at.minute
-        val today = at.dayOfWeek.ordinal()
-        val yesterday = (today + 6) % 7
+        val today = at.toLocalDate()
         if (spansFor(rules, today).any { minute in it }) return true
         // Yesterday's times that run past midnight.
-        if (spansFor(rules, yesterday).any { it.last >= 1440 && minute + 1440 in it }) return true
+        if (spansFor(rules, today.minusDays(1)).any { it.last >= 1440 && minute + 1440 in it }) return true
         return false
     }
 
     private fun DayOfWeek.ordinal(): Int = value - 1
 
-    /** The open times of [day] (0 = Monday): the last plain rule for that day, plus any extra rules after it. */
-    private fun spansFor(rules: List<Rule>, day: Int): List<IntRange> {
+    /** The open times of [date]: the last plain rule for that day, plus any extra rules after it. */
+    private fun spansFor(rules: List<Rule>, date: LocalDate): List<IntRange> {
+        val day = date.dayOfWeek.ordinal()
         var out: List<IntRange> = emptyList()
         for (r in rules) {
-            if (r.holidayOnly) continue
+            if (r.holidayOnly || !r.onDate(date)) continue
             if (r.days != null && day !in r.days) continue
             val spans = r.spans ?: listOf(0 until 1440)
             out = if (r.additive) out + spans else spans
@@ -58,7 +76,14 @@ object OpeningHours {
         return out
     }
 
-    private fun parse(rule: String, additive: Boolean): Rule? {
+    private fun parse(text: String, additive: Boolean): Rule? {
+        var rule = text
+        var dates: List<Pair<Int, Int>>? = null
+        DATES.matchEntire(text)?.let { m ->
+            dates = m.groupValues[1].split(',').map { dateSpan(it.trim()) ?: return null }
+            // Months or dates alone ("Dec 25"): open all of those days.
+            rule = m.groupValues[2].trim().ifEmpty { return Rule(null, null, additive, false, dates) }
+        }
         val tokens = rule.replace(Regex(",\\s+(?=\\d)"), ",").split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return null
         var i = 0
@@ -78,7 +103,35 @@ object OpeningHours {
             rest.size == 1 -> times(rest[0]) ?: return null
             else -> return null
         }
-        return Rule(days, spans, additive, holidayOnly)
+        return Rule(days, spans, additive, holidayOnly, dates)
+    }
+
+    /** "Apr-Sep", "Dec 25", "Dec 24-26" or "Dec 24-Jan 02" as first and last day of the year (month * 100 + day). */
+    private fun dateSpan(t: String): Pair<Int, Int>? {
+        val m = DATE_PARTS.matchEntire(t) ?: return null
+        val (m1, d1, m2, d2, dOnly) = m.destructured
+        val month1 = MONTHS.indexOf(m1) + 1
+        fun day(s: String) = s.toInt().takeIf { it in 1..31 }
+        return when {
+            // "Dec 24-26"
+            dOnly.isNotEmpty() -> {
+                if (d1.isEmpty()) return null
+                val a = day(d1) ?: return null
+                val b = day(dOnly) ?: return null
+                if (b < a) return null
+                month1 * 100 + a to month1 * 100 + b
+            }
+            m2.isNotEmpty() -> {
+                val month2 = MONTHS.indexOf(m2) + 1
+                // "Apr-Sep" is whole months; "Dec 24-Jan 02" needs a day on both sides.
+                if (d1.isEmpty() != d2.isEmpty()) return null
+                val a = if (d1.isEmpty()) 1 else day(d1) ?: return null
+                val b = if (d2.isEmpty()) 31 else day(d2) ?: return null
+                month1 * 100 + a to month2 * 100 + b
+            }
+            d1.isNotEmpty() -> (day(d1) ?: return null).let { month1 * 100 + it to month1 * 100 + it }
+            else -> month1 * 100 + 1 to month1 * 100 + 31
+        }
     }
 
     private fun looksLikeDays(t: String): Boolean = t.split(',', '-').all { it in DAYS || it == "PH" || it == "SH" }

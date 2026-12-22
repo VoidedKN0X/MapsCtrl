@@ -84,6 +84,17 @@ object Coordinates {
         return make(lat, lon)
     }
 
+    /**
+     * The zoom a geo: URI asks for ("geo:50.8466,4.3528?z=11"), kept within what the map can show; null when it
+     * names none or something that isn't a number.
+     */
+    fun geoUriZoom(uri: String): Int? {
+        if (!uri.startsWith("geo:", ignoreCase = true)) return null
+        val z = uri.substringAfter('?', "").split('&').firstOrNull { it.startsWith("z=") }?.substring(2)?.toDoubleOrNull() ?: return null
+        if (z.isNaN()) return null
+        return Math.round(z).toInt().coerceIn(2, 20)
+    }
+
     /** The search text of a geo: URI ("geo:0,0?q=Grand Place"), when it has a place name instead of coordinates. */
     fun geoUriQuery(uri: String): String? {
         if (!uri.startsWith("geo:", ignoreCase = true)) return null

@@ -444,3 +444,48 @@ fun NameDialog(title: String, initial: String, confirm: String = stringResource(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
     )
 }
+
+/**
+ * A row of buttons that never cuts a label short. With [equal] they share the width evenly while every label
+ * fits, and otherwise go one below the other at full width. Without it the first button takes the room that is
+ * left; when they don't all fit, the first gets a line to itself and the rest share the next one.
+ */
+@Composable
+fun ButtonRow(modifier: Modifier = Modifier, equal: Boolean = true, spacing: androidx.compose.ui.unit.Dp = 10.dp, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val n = measurables.size
+        if (n == 0) return@Layout layout(constraints.minWidth, 0) {}
+        val wanted = measurables.map { it.maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) }
+        fun fixed(w: Int) = androidx.compose.ui.unit.Constraints.fixedWidth(w.coerceAtLeast(0))
+        // Lines of (measurable index, width).
+        val lines: List<List<Pair<Int, Int>>> = when {
+            equal -> {
+                val share = (width - gap * (n - 1)) / n
+                if (wanted.all { it <= share }) listOf(List(n) { it to share }) else List(n) { listOf(it to width) }
+            }
+            wanted.sum() + gap * (n - 1) <= width || n == 1 -> {
+                val rest = wanted.drop(1).sum() + gap * (n - 1)
+                listOf(List(n) { it to if (it == 0) width - rest else wanted[it] })
+            }
+            else -> {
+                val rest = wanted.drop(2).sum() + gap * (n - 2)
+                listOf(listOf(0 to width), (1 until n).map { it to if (it == 1) (width - rest).coerceAtLeast(wanted[1].coerceAtMost(width)) else wanted[it] })
+            }
+        }
+        val placed = lines.map { line -> line.map { (i, w) -> measurables[i].measure(fixed(w)) } }
+        val heights = placed.map { line -> line.maxOf { it.height } }
+        layout(width, heights.sum() + gap * (lines.size - 1)) {
+            var y = 0
+            placed.forEachIndexed { l, line ->
+                var x = 0
+                for (p in line) {
+                    p.placeRelative(x, y + (heights[l] - p.height) / 2)
+                    x += p.width + gap
+                }
+                y += heights[l] + gap
+            }
+        }
+    }
+}

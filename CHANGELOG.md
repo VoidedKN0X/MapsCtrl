@@ -4,6 +4,39 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.0 (2026-12-22)
+
+Checked on a phone (Galaxy S9, Android 16) with the Faroe Islands map, its search, routing and terrain data, and a simulated position: search, the place sheet, routes, navigation, hillshading, links from other apps, all four tabs, dark and light, large text, the four languages and landscape; and as an update over 0.16.2 with its maps and saved places.
+
+### Added
+- **Opening hours with months and dates.** "Open now" and the place sheet now read hours such as "Apr-Sep 10:00-18:00", "Nov-Feb", "Dec 25 off" or "Dec 24-Jan 02": such places used to be left out of the Open now filter. Public and school holidays still can't be known offline and count as ordinary days.
+- **Tap the tab you're on to go back to the top.** Saved, Downloads and More scroll back to the top; Downloads also leaves the map list of the download server; Map goes back to your position (once MapsCtrl may see it).
+
+### Fixed
+- **A "geo:" link opens at the zoom it asks for.** "geo:62.15,-6.95?z=11" opened at street level, like every other link; the link's zoom is now used (links without one open as before).
+- **A route is shown whole.** A route running north to south could have its start under the planning card and its destination under the route card. The overview now fits the route between the two cards as tall as they really are, with room for the pins.
+- **The "Show my position" button is never squashed.** With a tall place sheet there wasn't room for all the map buttons and the last one was cut to a sliver. When room is short the zoom buttons step aside first (pinch or double tap still zooms), then the layers button; the position button always stays whole.
+- **Hillshading no longer draws the sea floor.** The elevation data also holds sea depths, and the drop from the coast to the sea bed was drawn as a dark, stair-stepped band in the water (seen clearly off Monaco). Everything below sea level now counts as sea level and the cells at the water's edge are left unshaded; dry land below sea level, such as the Dead Sea shore and Death Valley, keeps its shading. Still open: where the elevation data itself is coarse (north of 60°, the Faroe Islands for one), hillsides are still shaded in blocks that reach into narrow fjords.
+- **MapsCtrl could close when you left it while the map was still drawing.** Leaving the map (or changing its style, maps or hillshading) freed the map symbols while a tile was still being drawn with them, and Android then closed the app. Seen once on the test phone with hillshading on; the symbols are now freed only after the last tile is done.
+- **The tab and the open place survive a change of language or text size.** Android rebuilds the screen then, and MapsCtrl went back to the Map tab with the place sheet closed.
+- **No button label is cut short.** "Route to", "Add maps", "Import .map" and the GPX buttons were shortened to a few letters with large text or in German and French ("R…", "Karten hi…"); buttons that don't fit side by side now go one below the other. "Set as work" no longer breaks in the middle of a word.
+- **Large text: the map scale stays readable.** At the largest text size the scale's label broke into one character per line; the scale keeps its width now and the map credit gives way.
+- **"1 routing tile"** instead of "1 routing tile(s)", in all four languages.
+- **"1 more detail"** instead of "1 more details" in the place sheet, in all four languages; the extra OpenStreetMap details start with a capital ("Stars: 3").
+- **The map's title row sits at the same height as on the other tabs,** so the wordmark and the You button don't jump when you switch tabs.
+
+### Privacy and security
+- **Copied places and coordinates are marked sensitive,** so Android keeps them out of the clipboard preview.
+- **The keyboard is asked not to learn what you type** in MapsCtrl's text fields (searches, addresses, coordinates).
+- **Releases are now also signed with APK Signature Scheme v3,** with the same key: this version installs as a normal update.
+- Each build now checks the app's permissions against a fixed list, its libraries against the OSV vulnerability database, and that the app writes nothing to the system log.
+
+### Smaller download
+- The app only carries its own four languages (the libraries' texts in some eighty other languages are left out): the APK is about 0.3 MB smaller.
+
+### Documentation
+- BRouter's licence text is now in the repository (`brouter/LICENSE`), where the README already pointed.
+
 ## v0.16.2 (2026-12-16)
 
 Checked on a phone (Android 17) without downloaded maps and with location denied: the map screen, You and Settings, Back, large text and display size, and landscape. Search, routing and navigation need a downloaded map and were not checked on the phone.

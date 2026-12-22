@@ -1,5 +1,10 @@
 package com.vknxworks.mapsctrl.ui.downloads
 
+import androidx.compose.foundation.layout.heightIn
+import com.vknxworks.mapsctrl.ui.components.ButtonRow
+import com.vknxworks.mapsctrl.ui.nav.OnTabReselect
+import com.vknxworks.mapsctrl.ui.home.TAB_DOWNLOADS
+import com.vknxworks.mapsctrl.ui.nav.ScrollToTopOnReselect
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -91,6 +96,8 @@ import kotlinx.coroutines.launch
 fun DownloadsScreen() {
     var browsePath by rememberSaveable { mutableStateOf<String?>(null) }
     val path = browsePath
+    // The Downloads tab tapped again while browsing the map list: back to your own maps.
+    OnTabReselect(TAB_DOWNLOADS) { browsePath = null }
     if (path != null) {
         BrowseScreen(path, onOpen = { browsePath = it }, onBack = { browsePath = if (path.isEmpty()) null else parentOf(path) })
     } else {
@@ -126,7 +133,9 @@ private fun InstalledScreen(onAdd: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).bottomClearance()) {
+    val page = rememberScrollState()
+    ScrollToTopOnReselect(TAB_DOWNLOADS, page)
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(page).bottomClearance()) {
         TabTitle(stringResource(R.string.tab_downloads))
         val mapBytes = installed.sumOf { it.mapBytes + it.poiBytes }
         val free = remember(installed, segments) { context.filesDir.usableSpace }
@@ -190,9 +199,9 @@ private fun InstalledScreen(onAdd: () -> Unit) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CtrlButton(stringResource(R.string.add_maps), onClick = onAdd, icon = Icons.Outlined.Public, modifier = Modifier.weight(1f))
-            CtrlSecondaryButton(onClick = { AppLock.expectReturn(); importer.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.weight(1f).height(56.dp)) {
+        ButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
+            CtrlButton(stringResource(R.string.add_maps), onClick = onAdd, icon = Icons.Outlined.Public)
+            CtrlSecondaryButton(onClick = { AppLock.expectReturn(); importer.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(Icons.Outlined.FileOpen, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.import_map), maxLines = 1, overflow = TextOverflow.Ellipsis)

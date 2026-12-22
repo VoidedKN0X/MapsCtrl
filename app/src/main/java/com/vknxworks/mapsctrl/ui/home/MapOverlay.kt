@@ -81,6 +81,28 @@ import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
 
+/** Which of the round map buttons are shown: each level adds to the one before. */
+internal object MapButtons {
+    const val LOCATION = 0
+    const val LAYERS = 1
+    const val ZOOM = 2
+    const val ALL = 3
+}
+
+/**
+ * The most map buttons that fit whole in [heightDp] (44 dp each, 10 dp apart): "show my position" always, then
+ * layers, then the two zoom buttons, then north up when the map is [turned].
+ */
+internal fun mapButtonsThatFit(heightDp: Float, turned: Boolean): Int {
+    fun need(count: Int) = count * 44f + (count - 1) * 10f
+    return when {
+        heightDp >= need(if (turned) 5 else 4) -> MapButtons.ALL
+        heightDp >= need(4) -> MapButtons.ZOOM
+        heightDp >= need(2) -> MapButtons.LAYERS
+        else -> MapButtons.LOCATION
+    }
+}
+
 /** The Map tab over the map: wordmark and profile, search pill, map buttons, scale, credit and the place sheet. */
 @Composable
 fun MapOverlay(
@@ -109,7 +131,8 @@ fun MapOverlay(
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(CtrlColors.Background.copy(alpha = 0.92f), CtrlColors.Background.copy(alpha = 0f))))
                 .statusBarsPadding()
-                .padding(start = Gutter, end = Gutter, top = 10.dp, bottom = 18.dp),
+                // top = 16 dp like every other tab's title row, so the wordmark and the You button don't jump between tabs.
+                .padding(start = Gutter, end = Gutter, top = 16.dp, bottom = 18.dp),
         ) {
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 CtrlWordmark("Maps", Modifier.weight(1f))
@@ -120,23 +143,28 @@ fun MapOverlay(
         }
 
         // Right: compass, zoom, location.
-        Box(Modifier.fillMaxSize().padding(top = topHeight, bottom = bottomHeight)) {
+        // When a tall place sheet leaves too little room for all of them, the buttons that have a gesture go first
+        // (zoom: pinch or double tap; north up: turn the map), so the ones left are never squashed.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(top = topHeight, bottom = bottomHeight)) {
+        val fits = mapButtonsThatFit(maxHeight.value, turned = camera.rotation != 0f)
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = Gutter),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.End,
         ) {
             var layersOpen by remember { mutableStateOf(false) }
-            CtrlSquareButton(Icons.Outlined.Layers, stringResource(R.string.layers), onClick = { layersOpen = true })
+            if (fits >= MapButtons.LAYERS) CtrlSquareButton(Icons.Outlined.Layers, stringResource(R.string.layers), onClick = { layersOpen = true })
             if (layersOpen) LayersSheet(onDismiss = { layersOpen = false })
-            if (camera.rotation != 0f) {
+            if (camera.rotation != 0f && fits >= MapButtons.ALL) {
                 CtrlSquareButton(Icons.Filled.Navigation, stringResource(R.string.north_up), onClick = {
                     if (state.follow == Follow.COMPASS) state.follow = Follow.FOLLOW
                     controller.rotate(0f)
                 }, modifier = Modifier.rotate(camera.rotation))
             }
-            CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.zoom_in), onClick = controller::zoomIn)
-            CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.zoom_out), onClick = controller::zoomOut)
+            if (fits >= MapButtons.ZOOM) {
+                CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.zoom_in), onClick = controller::zoomIn)
+                CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.zoom_out), onClick = controller::zoomOut)
+            }
             val (icon, desc) = when (state.follow) {
                 Follow.OFF -> Icons.Outlined.LocationSearching to R.string.location_show
                 Follow.FOLLOW -> Icons.Filled.MyLocation to R.string.location_compass
@@ -168,16 +196,22 @@ fun MapOverlay(
                 .navigationBarsPadding().padding(bottom = LocalBottomClearance.current),
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
-                ScaleBar(camera.metersPerPixel, settings.units, Modifier.weight(1f))
-                Text(
-                    stringResource(R.string.osm_credit),
-                    style = CtrlType.Data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                    color = CtrlColors.Muted,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(CtrlColors.Background.copy(alpha = 0.75f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
+                // The scale keeps its own width; with large text it's the credit that gives way (on one line, shortened).
+                ScaleBar(camera.metersPerPixel, settings.units)
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.BottomEnd) {
+                    Text(
+                        stringResource(R.string.osm_credit),
+                        style = CtrlType.Data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+                        color = CtrlColors.Muted,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(CtrlColors.Background.copy(alpha = 0.75f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
             }
             val sel = state.selected
             when {
@@ -242,7 +276,7 @@ fun ScaleBar(metersPerPixel: Double, units: Units, modifier: Modifier = Modifier
     }
     val widthDp = (meters / metersPerPixel / density).toFloat().dp
     Column(modifier) {
-        Text(label, style = CtrlType.Data, color = CtrlColors.Text, modifier = Modifier.background(CtrlColors.Background.copy(alpha = 0.6f), RoundedCornerShape(4.dp)).padding(horizontal = 3.dp))
+        Text(label, style = CtrlType.Data, color = CtrlColors.Text, maxLines = 1, softWrap = false, modifier = Modifier.background(CtrlColors.Background.copy(alpha = 0.6f), RoundedCornerShape(4.dp)).padding(horizontal = 3.dp))
         Spacer(Modifier.height(2.dp))
         Box(Modifier.width(widthDp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(CtrlColors.Text))
     }

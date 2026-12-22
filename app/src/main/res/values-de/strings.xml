@@ -34,7 +34,10 @@
     <string name="place_saved">Gespeichert</string>
     <string name="place_removed">Aus „Gespeichert“ entfernt</string>
     <string name="copied">Kopiert</string>
-    <string name="more_details">%1$d weitere Details</string>
+    <plurals name="more_details">
+        <item quantity="one">%1$d weiteres Detail</item>
+        <item quantity="other">%1$d weitere Details</item>
+    </plurals>
     <string name="detail_wheelchair">Rollstuhlzugang: %1$s</string>
     <string name="wheelchair_yes">ja</string>
     <string name="wheelchair_no">nein</string>
@@ -73,9 +76,18 @@
     <string name="route_start_search_hint">Ort suchen oder Koordinaten eingeben</string>
     <string name="route_data_label">Routendaten</string>
     <string name="route_data_title">Lade zuerst die Routendaten herunter</string>
-    <string name="route_data_body">Diese Route braucht %1$d Routing-Kachel(n) von brouter.de, insgesamt %2$s. Sie decken große Gebiete ab, ein Download reicht also für viele Routen.</string>
-    <string name="route_data_body_checking">Diese Route braucht %1$d Routing-Kachel(n) von brouter.de. Größe wird geprüft…</string>
-    <string name="route_data_body_unknown">Diese Route braucht %1$d Routing-Kachel(n) von brouter.de. Die Größe konnte nicht geprüft werden; meist sind es 50 bis 300 MB pro Kachel.</string>
+    <plurals name="route_data_body">
+        <item quantity="one">Diese Route braucht %1$d Routing-Kachel von brouter.de, %2$s. Sie deckt ein großes Gebiet ab, ein Download reicht also für viele Routen.</item>
+        <item quantity="other">Diese Route braucht %1$d Routing-Kacheln von brouter.de, insgesamt %2$s. Sie decken große Gebiete ab, ein Download reicht also für viele Routen.</item>
+    </plurals>
+    <plurals name="route_data_body_checking">
+        <item quantity="one">Diese Route braucht %1$d Routing-Kachel von brouter.de. Größe wird geprüft…</item>
+        <item quantity="other">Diese Route braucht %1$d Routing-Kacheln von brouter.de. Größe wird geprüft…</item>
+    </plurals>
+    <plurals name="route_data_body_unknown">
+        <item quantity="one">Diese Route braucht %1$d Routing-Kachel von brouter.de. Die Größe konnte nicht geprüft werden; meist sind es 50 bis 300 MB pro Kachel.</item>
+        <item quantity="other">Diese Route braucht %1$d Routing-Kacheln von brouter.de. Die Größe konnte nicht geprüft werden; meist sind es 50 bis 300 MB pro Kachel.</item>
+    </plurals>
     <string name="route_data_missing_on_server">brouter.de hat für einen Teil dieser Route keine Routendaten.</string>
     <string name="route_data_download">Herunterladen</string>
     <string name="route_data_download_size">%1$s herunterladen</string>

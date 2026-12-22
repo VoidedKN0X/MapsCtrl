@@ -26,7 +26,6 @@ import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.datastore.MultiMapDataStore
 import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.cache.TileCache
-import org.mapsforge.map.layer.hills.AdaptiveClasyHillShading
 import org.mapsforge.map.layer.hills.DemFolderFS
 import org.mapsforge.map.layer.hills.HillsRenderConfig
 import org.mapsforge.map.layer.hills.MemoryCachingHgtReaderTileSource
@@ -82,6 +81,25 @@ class OpenedMaps internal constructor(val files: List<File>, internal val stores
  * Everything on the map: the vector map from your downloaded .map files in the Ctrl style, the route, saved
  * places and tracks, the selected place and your position. One per screen.
  */
+/**
+ * The shares of a map [height] pixels tall that panels of [topPx] and [bottomPx] cover, for [MapController.fit]:
+ * a pin is about 44 dp tall and stands on its point, so the top gets that much more and the bottom a small margin.
+ * At least a fifth of the height always stays free.
+ */
+internal fun fitShares(height: Int, topPx: Int, bottomPx: Int, density: Float): Pair<Double, Double> {
+    if (height <= 0) return 0.25 to 0.25
+    var top = (topPx + 52 * density) / height.toDouble()
+    var bottom = (bottomPx + 16 * density) / height.toDouble()
+    val over = top + bottom - 0.8
+    if (over > 0) { val k = 0.8 / (top + bottom); top *= k; bottom *= k }
+    return top to bottom
+}
+
+/** Frees the themes of renderers that are no longer used, once their last tiles are surely done. */
+private val retired: java.util.concurrent.ScheduledExecutorService = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+    Thread(r, "map-retire").apply { isDaemon = true }
+}
+
 class MapController(
     private val context: Context,
     start: LatLon,
@@ -203,7 +221,7 @@ class MapController(
 
     private fun rebuildRenderer() {
         val layers = view.layerManager.layers
-        renderer?.let { layers.remove(it); it.onDestroy() }
+        renderer?.let { layers.remove(it); retire(it) }
         dataStore?.close()
         val store = MultiMapDataStore(MultiMapDataStore.DataPolicy.RETURN_ALL)
         val pre = preOpened
@@ -235,7 +253,7 @@ class MapController(
 
     private fun buildHills(demDir: File): HillsRenderConfig? = runCatching {
         // The strength comes from the theme (stronger at night, on the dark map).
-        HillsRenderConfig(MemoryCachingHgtReaderTileSource(DemFolderFS(demDir), AdaptiveClasyHillShading(), graphics))
+        HillsRenderConfig(MemoryCachingHgtReaderTileSource(SeaLevelDemFolder(DemFolderFS(demDir)), SeaLevelHillShading(), graphics))
             .indexOnThread()
     }.getOrNull()
 
@@ -397,6 +415,17 @@ class MapController(
         moveTo(LatLon(c.latitude, c.longitude), z.toInt(), animate = false, lift = (bottom - top) / 2)
     }
 
+    /**
+     * Shows a route whole in the part of the map that panels of [topPx] and [bottomPx] pixels leave free, with room
+     * for the pin that stands on each end. Without measured panels it falls back to [fit]'s shares.
+     */
+    fun fitBetween(points: List<LatLon>, topPx: Int, bottomPx: Int) {
+        val h = view.height.takeIf { it > 0 } ?: context.resources.displayMetrics.heightPixels
+        if (topPx <= 0 || bottomPx <= 0) { fit(points); return }
+        val (top, bottom) = fitShares(h, topPx, bottomPx, context.resources.displayMetrics.density)
+        fit(points, top = top, bottom = bottom)
+    }
+
     /** Turns the map so [heading] (degrees) points up; 0 is north up. */
     fun rotate(heading: Float) {
         val w = view.width / 2f
@@ -409,10 +438,31 @@ class MapController(
 
     fun destroy() {
         runCatching { hills?.interruptAndDestroy() }
+        val theme = renderer?.renderThemeFuture
+        theme?.incrementRefCount()
         runCatching { view.destroyAll() }
+        theme?.let(::releaseLater)
         dataStore?.close()
-        AndroidGraphicFactory.clearResourceMemoryCache()
+        // No AndroidGraphicFactory.clearResourceMemoryCache() here: it frees every symbol at once, also the ones a
+        // tile that's still being drawn is using, and Android then closes the app. They're freed with their theme.
     }
+
+    /**
+     * Takes a renderer out of use. Mapsforge frees the theme's symbols as soon as the layer is destroyed, but only
+     * waits a fraction of a second for tiles that are still being drawn (a tile with hillshading can take seconds),
+     * and drawing a freed symbol closes the app. So the theme is held a while longer and freed afterwards.
+     */
+    private fun retire(layer: TileRendererLayer) {
+        val theme = layer.renderThemeFuture
+        theme?.incrementRefCount()
+        layer.onDestroy()
+        theme?.let(::releaseLater)
+    }
+
+    private fun releaseLater(theme: org.mapsforge.map.rendertheme.rule.RenderThemeFuture) {
+        retired.schedule({ runCatching { theme.decrementRefCount() } }, 2, java.util.concurrent.TimeUnit.MINUTES)
+    }
+
 
     /** Catches taps and long presses that no other layer took. */
     private inner class TapLayer : Layer() {

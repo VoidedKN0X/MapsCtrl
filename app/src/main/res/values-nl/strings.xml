@@ -35,7 +35,10 @@
     <string name="place_saved">Bewaard</string>
     <string name="place_removed">Verwijderd uit Bewaard</string>
     <string name="copied">Gekopieerd</string>
-    <string name="more_details">Nog %1$d details</string>
+    <plurals name="more_details">
+        <item quantity="one">Nog %1$d detail</item>
+        <item quantity="other">Nog %1$d details</item>
+    </plurals>
     <string name="detail_wheelchair">Rolstoeltoegankelijk: %1$s</string>
     <string name="wheelchair_yes">ja</string>
     <string name="wheelchair_no">nee</string>
@@ -74,9 +77,18 @@
     <string name="route_start_search_hint">Zoek een plaats of typ coördinaten</string>
     <string name="route_data_label">Routegegevens</string>
     <string name="route_data_title">Eerst routegegevens downloaden</string>
-    <string name="route_data_body">Deze route heeft %1$d routetegel(s) van brouter.de nodig, samen %2$s. Ze dekken grote gebieden, dus één download dient voor veel routes.</string>
-    <string name="route_data_body_checking">Deze route heeft %1$d routetegel(s) van brouter.de nodig. Grootte nagaan…</string>
-    <string name="route_data_body_unknown">Deze route heeft %1$d routetegel(s) van brouter.de nodig. De grootte kon niet worden nagegaan; meestal is dat 50 tot 300 MB per tegel.</string>
+    <plurals name="route_data_body">
+        <item quantity="one">Deze route heeft %1$d routetegel van brouter.de nodig, %2$s. Die dekt een groot gebied, dus één download dient voor veel routes.</item>
+        <item quantity="other">Deze route heeft %1$d routetegels van brouter.de nodig, samen %2$s. Ze dekken grote gebieden, dus één download dient voor veel routes.</item>
+    </plurals>
+    <plurals name="route_data_body_checking">
+        <item quantity="one">Deze route heeft %1$d routetegel van brouter.de nodig. Grootte nagaan…</item>
+        <item quantity="other">Deze route heeft %1$d routetegels van brouter.de nodig. Grootte nagaan…</item>
+    </plurals>
+    <plurals name="route_data_body_unknown">
+        <item quantity="one">Deze route heeft %1$d routetegel van brouter.de nodig. De grootte kon niet worden nagegaan; meestal is een tegel 50 tot 300 MB.</item>
+        <item quantity="other">Deze route heeft %1$d routetegels van brouter.de nodig. De grootte kon niet worden nagegaan; meestal is dat 50 tot 300 MB per tegel.</item>
+    </plurals>
     <string name="route_data_missing_on_server">brouter.de heeft geen routegegevens voor een deel van deze route.</string>
     <string name="route_data_download">Downloaden</string>
     <string name="route_data_download_size">%1$s downloaden</string>
