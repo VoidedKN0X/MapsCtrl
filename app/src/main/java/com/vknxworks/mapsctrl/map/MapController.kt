@@ -21,6 +21,7 @@ import org.mapsforge.core.model.MapPosition
 import org.mapsforge.core.model.Rotation
 import org.mapsforge.core.util.LatLongUtils
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
+import org.mapsforge.map.android.graphics.SeaKeepingGraphics
 import org.mapsforge.map.android.util.AndroidUtil
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.datastore.MultiMapDataStore
@@ -130,6 +131,7 @@ class MapController(
     private var night = false
     private var hills: HillsRenderConfig? = null
     private var hillsKey: String? = null
+    private var hillsDir: File? = null
 
     private val graphics = AndroidGraphicFactory.INSTANCE
     /** Changes with every installed build; the theme files are only written again when it changed. */
@@ -164,6 +166,7 @@ class MapController(
         if (initialNight) view.model.displayModel.backgroundColor = 0xFF0B0B0D.toInt()
         if (initialDemDir != null) {
             hillsKey = "${initialDemDir.path}#$initialDemVersion"
+            hillsDir = initialDemDir
             hills = buildHills(initialDemDir)
         }
         rebuildRenderer()
@@ -209,6 +212,14 @@ class MapController(
         if (isNight == night && renderer != null) return
         night = isNight
         view.model.displayModel.backgroundColor = if (night) 0xFF0B0B0D.toInt() else 0xFFE2E2DD.toInt()
+        val dem = hillsDir
+        if (dem != null) {
+            // The relief is drawn with light at night and with shade by day.
+            hills?.interruptAndDestroy()
+            hills = buildHills(dem)
+            rebuildRenderer()
+            return
+        }
         tileCache.purge()
         renderer?.setXmlRenderTheme(theme())
         view.layerManager.redrawLayers()
@@ -231,7 +242,9 @@ class MapController(
         dataStore = store
         tileCache.purge()
         // Labels are drawn into the tiles: Mapsforge 0.25's separate label layer turns some street names upside down.
-        val r = TileRendererLayer(tileCache, store, view.model.mapViewPosition, false, true, false, graphics, hills)
+        val water = android.graphics.Color.parseColor((if (night) CtrlRenderTheme.Night else CtrlRenderTheme.Day).water)
+        val painter = if (hills != null) SeaKeepingGraphics(graphics, water) else graphics
+        val r = TileRendererLayer(tileCache, store, view.model.mapViewPosition, false, true, false, painter, hills)
         r.setXmlRenderTheme(theme())
         renderer = r
         layers.add(0, r)
@@ -246,14 +259,16 @@ class MapController(
         val key = demDir?.let { "${it.path}#$version" }
         if (key == hillsKey) return
         hillsKey = key
+        hillsDir = demDir
         hills?.interruptAndDestroy()
         hills = demDir?.let { buildHills(it) }
         rebuildRenderer()
     }
 
     private fun buildHills(demDir: File): HillsRenderConfig? = runCatching {
-        // The strength comes from the theme (stronger at night, on the dark map).
-        HillsRenderConfig(MemoryCachingHgtReaderTileSource(SeaLevelDemFolder(DemFolderFS(demDir)), SeaLevelHillShading(), graphics))
+        // The strength comes from the theme.
+        HillsRenderConfig(MemoryCachingHgtReaderTileSource(SeaLevelDemFolder(DemFolderFS(demDir)), SeaLevelHillShading(light = night), graphics))
+            .setColor(if (night) 0xFFB9C6D3.toInt() else 0xFF000000.toInt())
             .indexOnThread()
     }.getOrNull()
 

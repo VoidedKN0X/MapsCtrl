@@ -527,6 +527,10 @@
     <string name="app_lock_footer">De vergrendeling dekt de schermen van MapsCtrl af: je bewaarde plaatsen, Thuis en Werk, tracks en recente zoekopdrachten. MapsCtrl heeft geen account, analytics of tracking en gaat alleen online voor wat jij start.</string>
     <string name="lock_prompt_subtitle">Je bewaarde plaatsen, tracks en zoekopdrachten</string>
     <string name="lock_forgot_body">De pincode kan niet hersteld worden. MapsCtrl wist je bewaarde plaatsen (ook Thuis en Werk), tracks en recente zoekopdrachten, zet zijn instellingen terug (ook de server en het topic voor ETA delen) en zet de app-vergrendeling uit. Gedownloade kaarten en routegegevens blijven. Exporteer je plaatsen en tracks eerst naar GPX als dat kan. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
+    <string name="lock_erase_continue">Doorgaan</string>
+    <string name="lock_erase_sure_title">Definitief wissen?</string>
+    <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. Je bewaarde plaatsen, tracks, recente zoekopdrachten en de instellingen van MapsCtrl zijn definitief weg.</string>
+    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van MapsCtrl in de instellingen van Android.</string>
     <string name="lock_enable_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Vergeet je ze, dan kun je de app-vergrendeling resetten; daarbij worden je bewaarde plaatsen, tracks en recente zoekopdrachten gewist.</string>
     <string name="notif_downloads_channel">Downloads</string>
     <string name="notif_downloading">Kaarten downloaden</string>

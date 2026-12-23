@@ -540,6 +540,10 @@
     <string name="app_lock_footer">Die Sperre deckt die Bildschirme von MapsCtrl ab: deine gespeicherten Orte, Zuhause und Arbeit, Tracks und letzten Suchen. MapsCtrl hat kein Konto, keine Analyse und kein Tracking und geht nur für das online, was du startest.</string>
     <string name="lock_prompt_subtitle">Deine Orte, Tracks und Suchen</string>
     <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden. MapsCtrl löscht deine gespeicherten Orte (auch Zuhause und Arbeit), Tracks und letzten Suchen, setzt seine Einstellungen zurück (auch Server und Topic für das Teilen der Ankunftszeit) und schaltet die App-Sperre aus. Heruntergeladene Karten und Routingdaten bleiben. Exportiere deine Orte und Tracks vorher als GPX, wenn du kannst. Wenn dein Smartphone eine Displaysperre hat, bestätigst du zuerst damit.</string>
+    <string name="lock_erase_continue">Weiter</string>
+    <string name="lock_erase_sure_title">Endgültig löschen?</string>
+    <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. Deine gespeicherten Orte, Tracks, letzten Suchen und die Einstellungen von MapsCtrl sind endgültig weg.</string>
+    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von MapsCtrl in den Android-Einstellungen.</string>
     <string name="lock_enable_intro">Mindestens %1$d Ziffern, anders als die PIN deines Smartphones. Wenn du sie vergisst, kannst du die App-Sperre zurücksetzen; dabei werden deine gespeicherten Orte, Tracks und letzten Suchen gelöscht.</string>
     <string name="notif_downloads_channel">Downloads</string>
     <string name="notif_downloading">Karten werden heruntergeladen</string>

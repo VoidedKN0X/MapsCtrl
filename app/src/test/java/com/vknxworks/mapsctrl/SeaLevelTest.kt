@@ -71,4 +71,56 @@ class SeaLevelTest {
         assertFalse(SeaLevel.touchesSea(4.0, 1.0, 12.0, 30.0))
         assertFalse(SeaLevel.touchesSea(-4.0, -1.0, 12.0, 30.0))
     }
+
+    /** The whole way through Mapsforge: a made-up island with steep sides, shaded for day and night. */
+    @Test fun atNightTheSlopesTowardsTheLightAreLit() {
+        val n = 1201
+        val hgt = ByteArray(n * n * 2)
+        for (y in 0 until n) for (x in 0 until n) {
+            val r = Math.hypot(x - 600.0, y - 600.0)
+            // 100 m high at the shore 300 cells from the middle, rising inland; the sea floor outside.
+            val h = if (r < 300) (100 + (300 - r) * 3).toInt() else -200
+            hgt[2 * (y * n + x)] = (h shr 8).toByte(); hgt[2 * (y * n + x) + 1] = h.toByte()
+        }
+        val file = object : org.mapsforge.map.layer.hills.DemFile {
+            override fun getName() = "N62W007.hgt"
+            override fun getSize() = hgt.size.toLong()
+            override fun openInputStream(bufferSize: Int) = hgt.inputStream()
+            override fun asStream() = hgt.inputStream()
+            override fun asRawStream() = hgt.inputStream()
+        }
+        val folder = com.vknxworks.mapsctrl.map.SeaLevelDemFolder(object : org.mapsforge.map.layer.hills.DemFolder {
+            override fun subs() = emptyList<org.mapsforge.map.layer.hills.DemFolder>()
+            override fun files() = listOf<org.mapsforge.map.layer.hills.DemFile>(file)
+        })
+        class Info(f: org.mapsforge.map.layer.hills.DemFile) : org.mapsforge.map.layer.hills.HgtFileInfo(f, 62.0, -7.0, 63.0, -6.0, f.size)
+        val lit = HashMap<Boolean, Pair<Int, Int>>()
+        for (light in listOf(false, true)) {
+            val algorithm = object : com.vknxworks.mapsctrl.map.SeaLevelHillShading(light) {
+                fun shade(info: org.mapsforge.map.layer.hills.HgtFileInfo) = convert(null, 0, 0, 1, 12, 1e9, 1e9, info)
+            }
+            val out = algorithm.shade(Info(folder.files().first()))
+            val side = Math.sqrt(out.size.toDouble()).toInt(); val axis = side - 2
+            fun at(x: Int, y: Int) = out[(y * axis / 1200 + 1) * side + x * axis / 1200 + 1].toInt() and 0xFF
+            lit[light] = at(450, 450) to at(750, 750)
+        }
+        // By day the slopes away from the light (south-east) are the darkest, at night the ones towards it the brightest.
+        assertTrue(lit.toString(), lit[false]!!.second > lit[false]!!.first)
+        assertTrue(lit.toString(), lit[true]!!.first > 2 * lit[true]!!.second)
+        println("shade NW/SE day ${lit[false]} night ${lit[true]}")
+    }
+
+    /** What counts as the sea's colour, against the colours land is painted in before the shading. */
+    @Test fun onlyTheSeaIsKept() {
+        fun c(h: String) = h.removePrefix("#").toInt(16)
+        fun in565(p: Int) = ((p shr 19 and 31) * 255 / 31 shl 16) or ((p shr 10 and 63) * 255 / 63 shl 8) or ((p shr 3 and 31) * 255 / 31)
+        for (p in listOf(com.vknxworks.mapsctrl.map.CtrlRenderTheme.Day, com.vknxworks.mapsctrl.map.CtrlRenderTheme.Night)) {
+            val water = c(p.water)
+            assertTrue(org.mapsforge.map.android.graphics.SeaColour.matches(water, water))
+            assertTrue(org.mapsforge.map.android.graphics.SeaColour.matches(in565(water), water))
+            for (l in listOf(p.land, p.outside, p.green, p.forest, p.farm, p.residential, p.industrial, p.commercial, p.cemetery, p.sand, p.ice, p.military)) {
+                assertFalse(l, org.mapsforge.map.android.graphics.SeaColour.matches(c(l), water)); assertFalse(l, org.mapsforge.map.android.graphics.SeaColour.matches(in565(c(l)), water))
+            }
+        }
+    }
 }

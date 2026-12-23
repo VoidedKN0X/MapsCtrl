@@ -384,11 +384,12 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     val showBar = nav == null && !planning && !state.searchOpen
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
-        // The map is what the floating tab bar blurs (it registered no blur source before, so the bar was a flat tint).
-        AndroidView(factory = { controller.view }, modifier = Modifier.fillMaxSize().islandSource())
+        // The map, the panels and the other tabs are what the floating tab bar blurs: one source, the bar can only blur one.
+        Box(Modifier.fillMaxSize().islandSource()) {
+        AndroidView(factory = { controller.view }, modifier = Modifier.fillMaxSize())
 
         // The panels and the other tabs are blurred by the bar too.
-        Box(Modifier.fillMaxSize().islandSource()) {
+        Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalBottomClearance provides if (showBar) 88.dp else 0.dp) {
             when {
                 nav != null -> NavigationOverlay(
@@ -466,6 +467,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
             }
         }
         }
+        }
 
         AnimatedVisibility(
             visible = showBar,
@@ -526,17 +528,17 @@ private fun TabPage(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().pulseBackground()) { content() }
 }
 
-/** The phone's compass heading, while [enabled]. */
+/** The phone's compass heading, while [enabled] and MapsCtrl is on screen (the sensor stops when you leave the app). */
 @Composable
 private fun rememberCompass(enabled: Boolean): Float? {
     val context = LocalContext.current
     var heading by remember { mutableStateOf<Float?>(null) }
-    DisposableEffect(enabled) {
+    LifecycleStartEffect(enabled) {
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val sensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         if (!enabled || sensor == null) {
             heading = null
-            return@DisposableEffect onDispose { }
+            return@LifecycleStartEffect onStopOrDispose { }
         }
         val rot = FloatArray(9)
         val orient = FloatArray(3)
@@ -553,7 +555,7 @@ private fun rememberCompass(enabled: Boolean): Float? {
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
         sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sm.unregisterListener(listener) }
+        onStopOrDispose { sm.unregisterListener(listener) }
     }
     return heading
 }

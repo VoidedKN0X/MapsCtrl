@@ -4,6 +4,20 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.1 (2026-12-23)
+
+Checked on a phone before this release was published: a test build of this version with a made-up place and the map of the Faroe Islands. After the update from 0.17.0 with an app lock, the saved place was still there. "Forgot PIN?", with the app stopped right after confirming, deleted the places and left the folder with downloaded maps alone (with a made-up file in it). With the compass on, 0.17.0 kept the sensor going after leaving the app; this version stops it. Hillshading was looked at on the dark and the light map. Not tried on a phone: confirming the reset with the phone's screen lock, a reset during a recording, and glaciers.
+
+### Fixed
+- **"Forgot PIN?" really deletes your saved places.** When the file with your places couldn't be opened, it stayed behind while the lock came off; now it goes, with any copy that was set aside, and the lock comes off last. A reset that was cut off is finished at the next start. MapsCtrl asks a second time before it deletes, and a track being recorded isn't saved.
+- **The compass stops when you leave MapsCtrl.** The sensor went on in the background when the map was following your direction.
+- **Hillshading no longer draws blocks in the sea.** The elevation data is coarse in places and holds land well outside the real coastline. The shading now keeps to the map's own coast.
+- **Hills can be seen on the dark map.** Shading only ever made the map darker, which can't be seen on a map that is nearly black. On the dark map the slopes that face the light are now lit instead. Glaciers are a little lighter there too.
+
+### Changed
+- The blur behind the tab bar is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
+- Rows with a switch show their icon in the same tile as the other rows.
+
 ## v0.17.0 (2026-12-22)
 
 Checked on a phone (Galaxy S9, Android 16) with the Faroe Islands map, its search, routing and terrain data, and a simulated position: search, the place sheet, routes, navigation, hillshading, links from other apps, all four tabs, dark and light, large text, the four languages and landscape; and as an update over 0.16.2 with its maps and saved places.

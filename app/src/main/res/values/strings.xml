@@ -577,6 +577,10 @@
     <string name="app_lock_footer">The lock covers MapsCtrl\'s screens: your saved places, Home and Work, tracks and recent searches. MapsCtrl has no account, analytics or tracking, and goes online only for what you start.</string>
     <string name="lock_prompt_subtitle">Your saved places, tracks and searches</string>
     <string name="lock_forgot_body">The PIN can\'t be recovered. MapsCtrl will delete your saved places (Home and Work included), tracks and recent searches, reset its settings (the ETA sharing server and topic too) and turn the app lock off. Downloaded maps and routing data stay. Export your places and tracks to GPX first if you can. If your phone has a screen lock, you\'ll confirm with it first.</string>
+    <string name="lock_erase_continue">Continue</string>
+    <string name="lock_erase_sure_title">Erase it for good?</string>
+    <string name="lock_erase_sure_body">This can\'t be undone. Your saved places, tracks, recent searches and MapsCtrl\'s settings go for good.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear MapsCtrl\'s storage in Android\'s settings.</string>
     <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, you can reset the app lock, which deletes your saved places, tracks and recent searches.</string>
     <string name="notif_downloads_channel">Downloads</string>
     <string name="notif_downloading">Downloading maps</string>

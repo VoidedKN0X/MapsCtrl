@@ -18,6 +18,7 @@ class MapsCtrlApp : Application() {
         AndroidGraphicFactory.createInstance(this)
         val c = AppContainer(this)
         container = c
+        c.finishReset()
         // The app lock locks after the chosen time away ("Lock again"). It only covers the screens: navigation,
         // track recording and ETA sharing run in their own session and service and don't notice it.
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

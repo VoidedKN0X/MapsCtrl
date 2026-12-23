@@ -544,6 +544,10 @@
     <string name="app_lock_footer">Le verrouillage couvre les écrans de MapsCtrl : vos lieux enregistrés, Domicile et Travail, tracés et recherches récentes. MapsCtrl n\'a ni compte, ni analyse, ni suivi, et ne va en ligne que pour ce que vous lancez.</string>
     <string name="lock_prompt_subtitle">Vos lieux, tracés et recherches</string>
     <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. MapsCtrl supprimera vos lieux enregistrés (Domicile et Travail compris), vos tracés et vos recherches récentes, réinitialisera ses paramètres (serveur et sujet du partage de l\'heure d\'arrivée compris) et désactivera le verrouillage. Les cartes et données d\'itinéraire téléchargées sont conservées. Exportez d\'abord vos lieux et tracés en GPX si vous le pouvez. Si votre téléphone a un verrouillage d\'écran, vous le confirmerez d\'abord avec celui-ci.</string>
+    <string name="lock_erase_continue">Continuer</string>
+    <string name="lock_erase_sure_title">Effacer définitivement ?</string>
+    <string name="lock_erase_sure_body">C\'est irréversible. Vos lieux enregistrés, tracés, recherches récentes et les paramètres de MapsCtrl disparaissent définitivement.</string>
+    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de MapsCtrl dans les paramètres Android.</string>
     <string name="lock_enable_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, vous pouvez réinitialiser le verrouillage, ce qui supprime vos lieux enregistrés, tracés et recherches récentes.</string>
     <string name="notif_downloads_channel">Téléchargements</string>
     <string name="notif_downloading">Téléchargement des cartes</string>

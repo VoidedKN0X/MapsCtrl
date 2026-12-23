@@ -40,7 +40,7 @@ object CtrlRenderTheme {
     val Night = Palette(
         land = "#141417", outside = "#0B0B0D", water = "#1B232C", waterLine = "#25303B", waterText = "#7D8C9B",
         green = "#171D18", forest = "#151B16", farm = "#18181A", residential = "#18181B", industrial = "#1A191D",
-        commercial = "#1B191A", cemetery = "#181C18", sand = "#1D1C18", ice = "#1E2124", military = "#1E1A1A",
+        commercial = "#1B191A", cemetery = "#181C18", sand = "#1D1C18", ice = "#282A2E", military = "#1E1A1A",
         building = "#202024", buildingLine = "#2A2A30",
         road = "#2C2C33", roadCasing = "#0E0E11", major = "#3A3A43", majorCasing = "#0C0C0E",
         motorway = "#4A4A55", motorwayCasing = "#0A0A0C", path = "#5A5A63", track = "#5C574C", rail = "#4C4C54",

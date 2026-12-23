@@ -72,6 +72,13 @@ private data class SavedFile(
     val recent: List<Place> = emptyList(),
 )
 
+/** Deletes every file of saved places in [dir]: the file, the copy being written and copies set aside. Throws when one stays. */
+internal fun wipeSavedFiles(dir: File) {
+    fun left() = dir.listFiles { f -> f.name.startsWith("saved.json") }.orEmpty()
+    left().forEach { it.delete() }
+    if (left().isNotEmpty()) throw java.io.IOException("not everything could be deleted")
+}
+
 /**
  * Saved places and tracks, in one JSON file in private storage; GPX import and export.
  *
@@ -324,14 +331,21 @@ class SavedRepository(private val context: Context, private val scope: Coroutine
     }
 
     /**
-     * "Forgot PIN?" on the app lock: every saved place, track and recent search is deleted (the file is written
-     * empty, encrypted as before). A file that can't be opened is left as it is: nobody can read it anyway, and
-     * files that can't be opened are never written over.
+     * "Forgot PIN?" on the app lock: every saved place, track and recent search is gone from the disk when this
+     * returns, also a file that can't be opened now and copies that were set aside (they could open again later,
+     * without the lock). Throws when a file couldn't be deleted.
      */
-    suspend fun deleteAll() = change {
-        _places.value = emptyList()
-        _tracks.value = emptyList()
-        _recent.value = emptyList()
+    suspend fun wipe() {
+        awaitReady()
+        lock.withLock {
+            recentWrite?.let { if (it != currentCoroutineContext()[Job]) it.cancel() }
+            recentWrite = null
+            withContext(Dispatchers.IO) { wipeSavedFiles(context.filesDir) }
+            _places.value = emptyList()
+            _tracks.value = emptyList()
+            _recent.value = emptyList()
+            _unreadable.value = false
+        }
     }
 
     suspend fun addTrack(t: SavedTrack) = change {

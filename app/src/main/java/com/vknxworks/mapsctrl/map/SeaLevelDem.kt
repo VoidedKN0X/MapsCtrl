@@ -37,8 +37,15 @@ private class SeaLevelDemFile(private val file: DemFile, private val land: Boole
  * Mapsforge's hillshading, with every cell that has a corner at sea level (exactly 0 after [SeaLevelDemFolder])
  * left unshaded: the last step from the lowest land to the water, which follows the tiles' coarse coastline,
  * isn't drawn as a line in the sea.
+ *
+ * For the night map ([light]): Mapsforge only ever darkens, and dark shade on a nearly black map can't be seen. There
+ * the slopes that face the light get a light tone instead.
  */
-class SeaLevelHillShading : AdaptiveClasyHillShading() {
+open class SeaLevelHillShading(private val light: Boolean = false) :
+    AdaptiveClasyHillShading(ClasyParams().setAsymmetryFactor(if (light) 0.95 else AsymmetryFactorDefault), IsHqEnabledDefault) {
+    // The other way round, the slopes towards the light are the ones that get the tone.
+    override fun azimuthalDotProduct(a: Double, b: Double): Double = if (light) super.azimuthalDotProduct(-a, -b) else super.azimuthalDotProduct(a, b)
+
     override fun processUnitElement_2x2(nw: Double, sw: Double, se: Double, ne: Double, dsf: Double, outputIx: Int, computingParams: ComputingParams): Int =
         if (SeaLevel.touchesSea(nw, sw, se, ne)) super.processUnitElement_2x2(0.0, 0.0, 0.0, 0.0, dsf, outputIx, computingParams)
         else super.processUnitElement_2x2(nw, sw, se, ne, dsf, outputIx, computingParams)

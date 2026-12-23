@@ -7,6 +7,7 @@ import com.vknxworks.mapsctrl.data.MapRepository
 import com.vknxworks.mapsctrl.data.SegmentRepository
 import com.vknxworks.mapsctrl.data.TerrainJob
 import com.vknxworks.mapsctrl.data.TerrainRepository
+import com.vknxworks.mapsctrl.data.lock.LockReset
 import com.vknxworks.mapsctrl.data.lock.LockVault
 import com.vknxworks.mapsctrl.settings.AppSettings
 import com.vknxworks.mapsctrl.ui.lock.AppLock
@@ -72,14 +73,27 @@ class AppContainer(val context: Context) {
 
     /**
      * "Forgot PIN?": the PIN can't be recovered. Your saved places, tracks and recent searches are deleted and
-     * MapsCtrl's settings reset (the ETA sharing server and topic included), and the lock is turned off. The
+     * MapsCtrl's settings reset (the ETA sharing server and topic included), and then the lock is turned off. The
      * downloaded maps, search, routing and terrain data stay. A navigation that's running goes on.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
      */
-    suspend fun forgetEverything() {
-        saved.deleteAll()
-        settings.update { AppSettings() }
-        vault.disable()
-        AppLock.markUnlocked()
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        val ok = LockReset.run(vault, LockReset.KEEP, eraseAll = { false }) {
+            // A track that's being recorded isn't saved after everything else went.
+            withContext(Dispatchers.Main) { if (recorder.recording.value) recorder.stop(save = false) }
+            saved.wipe()
+            settings.update { AppSettings() }
+        }
+        if (ok) AppLock.markUnlocked() else LockReset.tellFailed(context)
     }
 
     fun onLocked() {
