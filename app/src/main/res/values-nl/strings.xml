@@ -331,7 +331,7 @@
     <string name="voice_settings_subtitle">De tekst-naar-spraakinstellingen van Android</string>
     <string name="speed_limit">Snelheidslimiet</string>
     <string name="speed_limit_subtitle">Toont de limiet van de weg waarop je rijdt, uit OpenStreetMap</string>
-    <string name="speed_cameras">Flitspaalwaarschuwingen</string>
+    <string name="speed_cameras">Waarschuwen voor flitspalen</string>
     <string name="speed_cameras_subtitle">Waarschuwt voor vaste flitspalen op je route die in OpenStreetMap staan. Ga na of dat mag waar je rijdt.</string>
     <string name="keep_screen_on">Scherm aan houden</string>
     <string name="keep_screen_on_subtitle">Tijdens het navigeren</string>

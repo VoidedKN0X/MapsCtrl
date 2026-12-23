@@ -4,6 +4,13 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.2 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.17.1 with the app lock on, and the setting in Dutch at normal size and at the largest text size.
+
+### Fixed
+- **Dutch, large text:** the setting for speed camera warnings no longer breaks in the middle of a word. It is now called "Waarschuwen voor flitspalen".
+
 ## v0.17.1 (2026-12-23)
 
 Checked on a phone before this release was published: a test build of this version with a made-up place and the map of the Faroe Islands. After the update from 0.17.0 with an app lock, the saved place was still there. "Forgot PIN?", with the app stopped right after confirming, deleted the places and left the folder with downloaded maps alone (with a made-up file in it). With the compass on, 0.17.0 kept the sensor going after leaving the app; this version stops it. Hillshading was looked at on the dark and the light map. Not tried on a phone: confirming the reset with the phone's screen lock, a reset during a recording, and glaciers.
