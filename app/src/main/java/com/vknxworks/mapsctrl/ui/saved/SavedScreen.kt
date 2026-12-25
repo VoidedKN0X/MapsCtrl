@@ -1,6 +1,10 @@
 package com.vknxworks.mapsctrl.ui.saved
 
+import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.vknxworks.mapsctrl.ui.components.ButtonRow
 import com.vknxworks.mapsctrl.ui.home.TAB_SAVED
 import com.vknxworks.mapsctrl.ui.nav.ScrollToTopOnReselect
@@ -78,9 +82,11 @@ import com.vknxworks.mapsctrl.ui.components.TabTitle
 import com.vknxworks.mapsctrl.ui.components.bottomClearance
 import com.vknxworks.mapsctrl.ui.theme.CtrlColors
 import com.vknxworks.mapsctrl.ui.theme.Gutter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.withContext
 
 /** Saved places and tracks, track recording, and GPX import and export. */
 @Composable
@@ -102,7 +108,8 @@ fun SavedScreen(onShow: (Place) -> Unit, onShowTrack: (List<LatLon>) -> Unit, on
     var renamingTrack by remember { mutableStateOf<SavedTrack?>(null) }
     var deleting by remember { mutableStateOf<SavedPlace?>(null) }
     var deletingTrack by remember { mutableStateOf<SavedTrack?>(null) }
-    var exportOnly by remember { mutableStateOf<SavedTrack?>(null) }
+    // What the file page was opened for: a track's id, or EVERYTHING. Kept, because Android can end MapsCtrl behind that page.
+    var exporting by rememberSaveable { mutableStateOf<String?>(null) }
     var opened by remember { mutableStateOf<SavedTrack?>(null) }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -116,11 +123,18 @@ fun SavedScreen(onShow: (Place) -> Unit, onShowTrack: (List<LatLon>) -> Unit, on
         }
     }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) { uri ->
-        val only = exportOnly
-        exportOnly = null
+        val what = exporting
+        exporting = null
         if (uri != null) scope.launch {
+            // Never everything in place of one track: the file may be meant for someone else.
+            val only = if (what == EVERYTHING) null else what?.let { c.saved.track(it) }
+            if (what != EVERYTHING && only == null) {
+                withContext(Dispatchers.IO) { discardEmpty(context, uri) }
+                Toast.makeText(context, R.string.gpx_export_again, Toast.LENGTH_LONG).show()
+                return@launch
+            }
             val ok = runCatching {
-                if (only != null) c.saved.exportGpx(uri, emptyList(), listOf(only)) else c.saved.exportGpx(uri)
+                c.saved.exportGpx(uri, only)
             }.isSuccess
             Toast.makeText(context, if (ok) R.string.gpx_exported else R.string.gpx_export_failed, Toast.LENGTH_SHORT).show()
         }
@@ -188,7 +202,7 @@ fun SavedScreen(onShow: (Place) -> Unit, onShowTrack: (List<LatLon>) -> Unit, on
                                 onClick = { scope.launch { c.saved.updateTrack(t.copy(visible = !t.visible)) } },
                                 size = 40.dp,
                             )
-                            CtrlSquareButton(Icons.Outlined.FileUpload, stringResource(R.string.gpx_export_one), onClick = { exportOnly = t; exporter.launch(safeName(t.name) + ".gpx") }, size = 40.dp)
+                            CtrlSquareButton(Icons.Outlined.FileUpload, stringResource(R.string.gpx_export_one), onClick = { exporting = t.id; exporter.launch(safeName(t.name) + ".gpx") }, size = 40.dp)
                             CtrlSquareButton(Icons.Outlined.Edit, stringResource(R.string.rename), onClick = { renamingTrack = t }, size = 40.dp)
                             CtrlSquareButton(Icons.Outlined.Delete, stringResource(R.string.delete), onClick = { deletingTrack = t }, size = 40.dp)
                         }
@@ -199,7 +213,7 @@ fun SavedScreen(onShow: (Place) -> Unit, onShowTrack: (List<LatLon>) -> Unit, on
 
         ButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
             CtrlButton(stringResource(R.string.gpx_import), onClick = { AppLock.expectReturn(); importer.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")) }, icon = Icons.Outlined.FileDownload)
-            CtrlSecondaryButton(onClick = { exportOnly = null; AppLock.expectReturn(); exporter.launch("MapsCtrl.gpx") }, enabled = places.isNotEmpty() || tracks.isNotEmpty(), modifier = Modifier.heightIn(min = 56.dp)) {
+            CtrlSecondaryButton(onClick = { exporting = EVERYTHING; AppLock.expectReturn(); exporter.launch("MapsCtrl.gpx") }, enabled = places.isNotEmpty() || tracks.isNotEmpty(), modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(Icons.Outlined.FileUpload, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.gpx_export), maxLines = 1, softWrap = false)
@@ -305,3 +319,12 @@ fun modeLabel(m: TravelMode): Int = when (m) {
     TravelMode.BIKE -> R.string.mode_bike
     TravelMode.FOOT -> R.string.mode_foot
 }
+
+/** Removes the file at [uri] when there's nothing in it: the file page made it and nothing was written. An older file you picked stays. */
+private fun discardEmpty(context: Context, uri: Uri) {
+    runCatching {
+        if (context.contentResolver.openInputStream(uri)?.use { it.read() } == -1) DocumentsContract.deleteDocument(context.contentResolver, uri)
+    }
+}
+
+private const val EVERYTHING = "*"

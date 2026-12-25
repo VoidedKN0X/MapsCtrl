@@ -47,8 +47,13 @@ fun BackupGroup() {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
+            // A file with the standard settings would look as if they were yours.
+            val own = c.settings.known() ?: run {
+                Toast.makeText(context, R.string.settings_file_unreadable, Toast.LENGTH_LONG).show()
+                return@launch
+            }
             val ok = runCatching {
-                val text = SettingsBackups.export(c.settings.settings.value, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val text = SettingsBackups.export(own, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: throw IOException()
                 }
@@ -76,6 +81,10 @@ fun BackupGroup() {
                     } ?: throw IOException()
                 }
                 SettingsBackups.parse(text)
+            }
+            if (c.settings.safe.unreadable.value) {
+                Toast.makeText(context, R.string.settings_file_unreadable, Toast.LENGTH_LONG).show()
+                return@launch
             }
             result.onSuccess { pending = it }.onFailure { e ->
                 val msg = if (e is BackupFormatException && e.newer) R.string.backup_too_new else R.string.backup_not_valid
@@ -115,7 +124,10 @@ fun BackupGroup() {
             if (changes.isEmpty()) return@ConfirmDialog
             scope.launch {
                 val before = c.settings.settings.value
-                c.settings.update { SettingsBackups.apply(b, it) }
+                if (!c.settings.update { SettingsBackups.apply(b, it) }) {
+                    Toast.makeText(context, R.string.settings_unreadable_failed, Toast.LENGTH_LONG).show()
+                    return@launch
+                }
                 // Recent searches switched off by the file: the list is forgotten, as with the switch itself.
                 if (before.keepRecentSearches && b.settings.keepRecentSearches == false) c.saved.clearRecent()
                 Toast.makeText(context, R.string.backup_restored, Toast.LENGTH_LONG).show()

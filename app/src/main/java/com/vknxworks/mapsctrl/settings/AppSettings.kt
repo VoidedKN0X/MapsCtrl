@@ -6,8 +6,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -20,13 +18,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "mapsctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "mapsctrl")
 
 /** Map colours: follow the phone's dark theme, or always day / always night. */
 enum class MapStyle(@StringRes val label: Int) {
@@ -133,14 +131,22 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val keepRecentSearches = booleanPreferencesKey("keep_recent_searches")
     }
 
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
+    /** The settings file. While it can't be read, nothing is sent to ntfy or Transitous, no search is remembered, and the speed warning is on. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/mapsctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.ntfyEnabled] = false
+        it[K.transitEnabled] = false
+        it[K.keepRecentSearches] = false
+        it[K.overSpeedAlert] = true
     }
 
-    private val current = MutableStateFlow(AppSettings())
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
+
+    private val current = MutableStateFlow(safe.cautious.toSettings())
     private val read = MutableStateFlow(false)
 
-    /** The settings; the defaults until the saved ones have been read (see [isLoaded]). */
+    /** The settings; the cautious ones ([safe]) until the saved ones have been read (see [isLoaded]). */
     val settings: StateFlow<AppSettings> = current
 
     /**
@@ -160,6 +166,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     }
 
     suspend fun loaded(): AppSettings = prefs.first().toSettings()
+
+    /** The user's own settings, once they were read; null while they can't be. For whatever leaves the app, such as a settings file. */
+    suspend fun known(): AppSettings? = prefs.first().takeIf { it !== safe.cautious }?.toSettings()
 
     private fun Preferences.toSettings() = AppSettings(
         units = enumOr(this[K.units], Units.METRIC),
@@ -190,10 +199,10 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         keepRecentSearches = this[K.keepRecentSearches] ?: true,
     )
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
+    /** Saves a change. False when that isn't possible: then nothing changed. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
         try {
-            context.appDataStore.edit { p ->
+            safe.edit { p ->
                 val s = transform(p.toSettings())
                 p[K.units] = s.units.name
                 p[K.mapStyle] = s.mapStyle.name
@@ -222,7 +231,10 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.overSpeedMargin] = s.overSpeedMargin
                 p[K.keepRecentSearches] = s.keepRecentSearches
             }
+            return true
         } catch (_: IOException) {
+            // The settings stay as they were.
+            return false
         }
     }
 }

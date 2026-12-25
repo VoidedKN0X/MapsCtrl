@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.saved
 
+import com.vknxworks.mapsctrl.data.crypto.KeptFile
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -12,7 +13,7 @@ class WipeSavedFilesTest {
         val names = listOf("saved.json", "saved.json.tmp", "saved.json.unreadable", "saved.json.unreadable.1700000000000")
         (names + listOf("data.key", "installed.json")).forEach { folder.newFile(it).writeText("made up") }
         folder.newFolder("maps")
-        wipeSavedFiles(folder.root)
+        KeptFile.wipe(folder.root, "saved.json")
         assertEquals(listOf("data.key", "installed.json", "maps"), folder.root.list()!!.sorted())
     }
 }

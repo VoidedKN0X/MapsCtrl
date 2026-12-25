@@ -4,6 +4,30 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.3 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up places, and stand-ins for a busy and a lost key and for the fingerprint, without internet and without a crash: exporting one track, with MapsCtrl ended while the file was being picked, where 0.17.2 wrote the saved place into the file too and this version only the track; updating from 0.17.2 with the app lock on, where the saved place stayed; turning the lock off and on again; a busy key, which was said, and the places were back once it worked; a lost key, which was said, with "Start empty" as a choice, and the old places joined the new ones when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.17.2 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **With test commands instead of taps:** saving the made-up places and damaging the keys and files. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** downloading or importing a map, navigation, public transport, ntfy, your location, a phone that really lost its keys and a real fingerprint.
+
+### Security
+- **Exporting one track never exports all your places any more.** With 0.17.2 that could happen when Android closed MapsCtrl while you picked the file: all your saved places and tracks were written to a file with the name of the one track. Now it is still the track you chose, or nothing.
+- **If you shared a track with somebody,** look what is in the file: import it into MapsCtrl, or open it in a text editor. "wpt" in it stands for a saved place, and a file of one track has none. If there are places in it, delete the shared file where you can, and export the track again with this version.
+
+### Fixed
+- **Your PIN works again after a phone update that broke its key.** Some phones lose the key behind the PIN when the system is updated, and then refuse the right PIN. MapsCtrl now says so, and lets you in with your fingerprint or by resetting the lock with your phone's screen lock. What the app keeps stays.
+- **Saved places and tracks after a phone update.** Some phones lose the key that encrypts them when the system is updated. The key is now kept in a way that doesn't depend on the phone's separate security chip; a key that still works moves over by itself.
+- **"Start empty" keeps what can't be opened, and brings it back** by itself if the key ever works again: the old places and tracks then join the new ones. What was encrypted only with a key that is really lost can't be recovered, also not by an app update. A GPX file you exported earlier can be imported.
+- **When the phone's secure storage is only busy for a moment,** the app tries again by itself. "Start empty" is only offered when the key is lost, or after trying again didn't help.
+- **Places and tracks are never saved unencrypted any more.** Earlier versions did that when there was no key. The app now says that they aren't saved yet, and keeps trying.
+- **A save that can't be put in its place no longer removes the copy that was there.**
+- A message over ntfy is sent once. It could be sent a second time by itself when the connection broke before the answer.
+- A web page that comes back instead of an answer from ntfy, such as a sign-in page, is no longer taken for "sent".
+- **A damaged list of downloaded maps loses no map.** MapsCtrl keeps a second copy of the list, and otherwise makes it again from the map files on your phone.
+- An imported map takes the place of the earlier one only when it is complete.
+- **Settings that can't be read are no longer taken for the standard ones.** MapsCtrl says so and lets you try again or start over. Until then MapsCtrl hides itself in screenshots and recent apps, sends nothing to ntfy, leaves out public transport, remembers no searches and warns when you go too fast, and nothing is written over the damaged file.
+- **A damaged lock file no longer turns the app lock off.** MapsCtrl keeps a second copy, and your PIN is checked with that. If both can't be read, the app stays locked.
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and MapsCtrl says so.
+- **An exported GPX file never leaves out your places and tracks,** also when Android ended MapsCtrl while you were choosing where to save it. The same goes for your own settings in a settings file.
+
 ## v0.17.2 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.17.1 with the app lock on, and the setting in Dutch at normal size and at the largest text size.

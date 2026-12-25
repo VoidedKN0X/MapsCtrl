@@ -309,6 +309,7 @@
     <string name="gpx_import_failed">Ce fichier n\'a pas pu être lu comme GPX.</string>
     <string name="gpx_exported">Exporté</string>
     <string name="gpx_export_failed">Impossible d\'écrire le fichier.</string>
+    <string name="gpx_export_again">Rien exporté. Choisissez à nouveau ce que vous voulez exporter.</string>
     <string name="delete_place_title">Supprimer %1$s ?</string>
     <string name="delete_saved_body">Il est retiré des lieux enregistrés sur ce téléphone.</string>
     <string name="unreadable_title">Impossible d\'ouvrir vos lieux enregistrés</string>
@@ -316,7 +317,7 @@
     <string name="unreadable_retry">Réessayer</string>
     <string name="unreadable_start_empty">Repartir de zéro</string>
     <string name="unreadable_start_empty_title">Repartir sans rien d\'enregistré ?</string>
-    <string name="unreadable_start_empty_body">Ne le faites que si réessayer ne suffit pas. Les lieux et traces qui ne peuvent pas être ouverts sont mis de côté sur ce téléphone, pas supprimés, mais MapsCtrl ne les affichera pas. Vos cartes et paramètres ne sont pas concernés.</string>
+    <string name="unreadable_start_empty_body">À faire seulement si réessayer n\'aide pas. Ce qui ne s\'ouvre pas reste sur ce téléphone, n\'est pas supprimé et revient tout seul si la clé fonctionne à nouveau un jour. Sans la clé, aucune mise à jour de l\'app ne peut l\'ouvrir. Vos cartes et paramètres ne sont pas concernés, et vous pouvez importer un fichier GPX exporté auparavant.</string>
     <string name="group_tools">Outils</string>
     <string name="goto_coords">Aller à des coordonnées</string>
     <string name="goto_coords_subtitle">Degrés décimaux, degrés-minutes-secondes ou lien geo:</string>
@@ -519,6 +520,7 @@
     <string name="lock_pin_too_easy">Trop facile à deviner. Choisissez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Suivant</string>
     <string name="lock_done">OK</string>
@@ -560,4 +562,32 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_hello_world">🌍 Bonjour, le monde !</string>
+    <string name="not_saved">Pas encore enregistré : le stockage du téléphone est plein, ou son stockage sécurisé ne donne pas la clé. MapsCtrl continue d\'essayer tant qu\'il fonctionne ; d\'ici là, la modification n\'est qu\'en mémoire.</string>
+    <string name="start_empty_failed">Cela n\'a pas fonctionné. Rien n\'a été modifié. Réessayez plus tard.</string>
+    <string name="lock_key_lost">Votre code n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a été supprimé.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut faire revenir la clé. Sans elle, il ne reste que \"Code PIN oublié ?\", qui indique d\'abord ce qu\'il efface.</string>
+    <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrou et garder vos données.</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_intro_reset">Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_reset_keep">Réinitialiser le verrou, garder vos données</string>
+    <string name="lock_reset_keep_body">Tout ce que MapsCtrl garde reste. Seul le déverrouillage par empreinte est désactivé (réactivez-le dans les réglages). Vous confirmez avec le verrouillage d\'écran du téléphone, puis choisissez un nouveau code PIN.</string>
+    <string name="lock_reset_keep_confirm">Réinitialiser</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="settings_file_unreadable">Impossible pour le moment : vos réglages ne peuvent pas être lus. Rouvrez l\'app pour réessayer ou recommencer.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

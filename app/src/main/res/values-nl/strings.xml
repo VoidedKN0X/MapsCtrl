@@ -299,6 +299,7 @@
     <string name="gpx_import_failed">Dat bestand kon niet als GPX gelezen worden.</string>
     <string name="gpx_exported">Geëxporteerd</string>
     <string name="gpx_export_failed">Kon het bestand niet schrijven.</string>
+    <string name="gpx_export_again">Niets geëxporteerd. Kies opnieuw wat je wilt exporteren.</string>
     <string name="delete_place_title">%1$s verwijderen?</string>
     <string name="delete_saved_body">Het verdwijnt uit Bewaard op deze telefoon.</string>
     <string name="unreadable_title">Je bewaarde plaatsen gaan niet open</string>
@@ -306,7 +307,7 @@
     <string name="unreadable_retry">Opnieuw proberen</string>
     <string name="unreadable_start_empty">Leeg beginnen</string>
     <string name="unreadable_start_empty_title">Beginnen zonder bewaarde plaatsen?</string>
-    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. De bewaarde plaatsen en tracks die niet opengaan, worden op deze telefoon opzijgezet, niet verwijderd, maar MapsCtrl toont ze niet. Je kaarten en instellingen blijven zoals ze zijn.</string>
+    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. Wat niet open kan, blijft bewaard op deze telefoon, wordt niet verwijderd en komt vanzelf terug als de sleutel ooit weer werkt. Zonder de sleutel kan geen enkele app-update het openen. Je kaarten en instellingen blijven zoals ze zijn, en je kunt een GPX-bestand importeren dat je eerder exporteerde.</string>
     <string name="group_tools">Hulpmiddelen</string>
     <string name="goto_coords">Naar coördinaten</string>
     <string name="goto_coords_subtitle">Decimale graden, graden-minuten-seconden of een geo:-link</string>
@@ -502,6 +503,7 @@
     <string name="lock_pin_too_easy">Te makkelijk te raden. Kies een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes waren niet gelijk. Begin opnieuw.</string>
     <string name="lock_save_failed">De pincode kon niet bewaard worden. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
@@ -543,4 +545,32 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_hello_world">🌍 Hallo, wereld!</string>
+    <string name="not_saved">Nog niet bewaard: de opslag van de telefoon is vol, of de beveiligde opslag geeft de sleutel niet. MapsCtrl blijft proberen zolang het draait; tot dan staat de wijziging alleen in het geheugen.</string>
+    <string name="start_empty_failed">Dat is niet gelukt. Er is niets veranderd. Probeer het later opnieuw.</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder de sleutel kom je er alleen in met \"Pincode vergeten?\"; daar staat eerst wat er gewist wordt.</string>
+    <string name="lock_key_lost_reset">Je kunt het slot opnieuw instellen en je gegevens houden.</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_intro_reset">Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_reset_keep">Slot opnieuw instellen, gegevens houden</string>
+    <string name="lock_reset_keep_body">Alles wat MapsCtrl bewaart, blijft. Alleen ontgrendelen met je vingerafdruk gaat uit (zet het weer aan in Instellingen). Je bevestigt met de schermvergrendeling van je telefoon en kiest daarna een nieuwe pincode.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="settings_file_unreadable">Kan nu niet: je instellingen kunnen niet gelezen worden. Open de app opnieuw om het nog eens te proberen of opnieuw te beginnen.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

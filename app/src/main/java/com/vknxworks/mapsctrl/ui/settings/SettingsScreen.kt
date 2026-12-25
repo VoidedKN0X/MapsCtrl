@@ -132,8 +132,11 @@ fun SettingsScreen() {
 private fun NtfyGroup(s: AppSettings, set: ((AppSettings) -> AppSettings) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var server by remember { mutableStateOf(s.ntfyServer) }
-    var topic by remember { mutableStateOf(s.ntfyTopic) }
+    // Only what was typed here: the saved ones may still have to be read, and are never replaced by an empty box.
+    var typedServer by remember { mutableStateOf<String?>(null) }
+    var typedTopic by remember { mutableStateOf<String?>(null) }
+    val server = typedServer ?: s.ntfyServer
+    val topic = typedTopic ?: s.ntfyTopic
     val valid = Ntfy.topicUrl(server, topic) != null
     Group(stringResource(R.string.ntfy_title_setting), footer = stringResource(R.string.ntfy_footer)) {
         GroupSwitch(
@@ -141,11 +144,11 @@ private fun NtfyGroup(s: AppSettings, set: ((AppSettings) -> AppSettings) -> Uni
             stringResource(if (valid) R.string.ntfy_enable_subtitle else R.string.ntfy_needs_setup),
             s.ntfyEnabled && valid,
             Icons.Outlined.Share,
-        ) { v -> if (valid || !v) set { it.copy(ntfyEnabled = v, ntfyServer = server.trim(), ntfyTopic = topic.trim()) } }
+        ) { v -> if (valid || !v) set { it.copy(ntfyEnabled = v, ntfyServer = typedServer?.trim() ?: it.ntfyServer, ntfyTopic = typedTopic?.trim() ?: it.ntfyTopic) } }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
             CtrlTextField(
                 value = server,
-                onValueChange = { server = it; set { st -> st.copy(ntfyServer = it.trim()) } },
+                onValueChange = { typedServer = it; set { st -> st.copy(ntfyServer = it.trim()) } },
                 label = { Text(stringResource(R.string.ntfy_server)) },
                 placeholder = { Text(stringResource(R.string.ntfy_server_hint)) },
                 singleLine = true,
@@ -155,7 +158,7 @@ private fun NtfyGroup(s: AppSettings, set: ((AppSettings) -> AppSettings) -> Uni
             Spacer(Modifier.height(8.dp))
             CtrlTextField(
                 value = topic,
-                onValueChange = { topic = it; set { st -> st.copy(ntfyTopic = it.trim()) } },
+                onValueChange = { typedTopic = it; set { st -> st.copy(ntfyTopic = it.trim()) } },
                 label = { Text(stringResource(R.string.ntfy_topic)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),

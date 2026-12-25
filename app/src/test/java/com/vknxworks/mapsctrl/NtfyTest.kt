@@ -24,4 +24,9 @@ class NtfyTest {
         assertNull(Ntfy.messageUrl("http://ntfy.example.org", "eta", "x"))
         assertNull(Ntfy.messageUrl("https://ntfy.example.org", "bad topic", "x"))
     }
+
+    @Test fun aWebPageIsNotAnAnswer() {
+        for (t in listOf("text/html", "Text/HTML; charset=utf-8", " text/html")) org.junit.Assert.assertTrue(t, com.vknxworks.mapsctrl.data.Http.isWebPage(t))
+        for (t in listOf("application/json", null, "", "text/plain")) org.junit.Assert.assertFalse("$t", com.vknxworks.mapsctrl.data.Http.isWebPage(t))
+    }
 }

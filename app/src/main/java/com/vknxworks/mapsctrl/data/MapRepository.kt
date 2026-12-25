@@ -16,7 +16,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.concurrent.CancellationException
 
@@ -59,10 +58,9 @@ class MapRepository(private val context: Context, private val scope: CoroutineSc
         const val POIS_BASE = "https://download.mapsforge.org/pois/v5/"
     }
 
-    private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
     private val mapsDir = File(context.filesDir, "maps")
     private val poiDir = File(context.filesDir, "poi")
-    private val indexFile = File(mapsDir, "installed.json")
+    private val index = MapIndex(mapsDir, poiDir, File(context.noBackupFilesDir, "installed.json.copy"))
     private val lock = Mutex()
 
     private val _installed = MutableStateFlow<List<InstalledMap>>(emptyList())
@@ -86,18 +84,16 @@ class MapRepository(private val context: Context, private val scope: CoroutineSc
         scope.launch(Dispatchers.IO) {
             mapsDir.mkdirs()
             poiDir.mkdirs()
-            val list = runCatching { json.decodeFromString<List<InstalledMap>>(indexFile.readText()) }.getOrDefault(emptyList())
-            // Drop entries whose file is gone, and clean up half-finished downloads.
-            _installed.value = runCatching { list.filter { mapFile(it.path).exists() } }.getOrDefault(emptyList())
+            // Without entries whose file is gone, and with the maps that are there and not in the list.
+            _installed.value = runCatching { index.read() }.getOrDefault(emptyList())
             _ready.value = true
             mapsDir.listFiles()?.filter { Http.isPartial(it) }?.forEach { it.delete() }
             poiDir.listFiles()?.filter { Http.isPartial(it) }?.forEach { it.delete() }
         }
     }
 
-    private fun fileKey(path: String) = path.replace('/', '~')
-    fun mapFile(path: String) = File(mapsDir, fileKey(path) + ".map")
-    fun poiFile(path: String) = File(poiDir, fileKey(path) + ".poi")
+    fun mapFile(path: String) = index.mapFile(path)
+    fun poiFile(path: String) = index.poiFile(path)
 
     fun mapFiles(): List<File> = _installed.value.map { mapFile(it.path) }.filter { it.exists() }
     fun poiFiles(): List<File> = _installed.value.map { poiFile(it.path) }.filter { it.exists() }
@@ -107,11 +103,7 @@ class MapRepository(private val context: Context, private val scope: CoroutineSc
     private suspend fun save(transform: (List<InstalledMap>) -> List<InstalledMap>) = lock.withLock {
         val next = transform(_installed.value).sortedBy { it.name.lowercase() }
         _installed.value = next
-        withContext(Dispatchers.IO) {
-            val tmp = File(indexFile.path + ".tmp")
-            tmp.writeText(json.encodeToString(next))
-            tmp.renameTo(indexFile)
-        }
+        withContext(Dispatchers.IO) { index.write(next) }
     }
 
     /**
@@ -245,8 +237,11 @@ class MapRepository(private val context: Context, private val scope: CoroutineSc
             tmp.delete()
             return@withContext null
         }
-        dest.delete()
-        tmp.renameTo(dest)
+        // Takes the place of an earlier one in one step.
+        if (!tmp.renameTo(dest)) {
+            tmp.delete()
+            return@withContext null
+        }
         save { list -> list.filterNot { it.path == path } + InstalledMap(path, DirectoryIndex.displayName(base), dest.length(), imported = true) }
         DirectoryIndex.displayName(base)
     }

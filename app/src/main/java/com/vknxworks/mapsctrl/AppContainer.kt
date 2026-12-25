@@ -45,7 +45,9 @@ class AppContainer(val context: Context) {
     val search = SearchRepository(maps)
     /** The key that encrypts the saved places and tracks at rest; wrapped by a Keystore key, see data/crypto. */
     val dataKeys = DataKeyStore(context.filesDir, KeystoreWrapper(DATA_KEY_ALIAS))
-    val saved = SavedRepository(context, appScope, dataKeys)
+    val saved = SavedRepository(context, appScope, dataKeys, onNotSaved = {
+        appScope.launch { android.widget.Toast.makeText(context, com.vknxworks.mapsctrl.R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
+    })
     val location = LocationSource(context)
     val transit = TransitPlanner(appScope)
     val terrain = TerrainRepository(context, appScope)
@@ -72,6 +74,13 @@ class AppContainer(val context: Context) {
     }
 
     /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing is encrypted with that key. The old lock stays until [pin] is saved, so cut off
+     * before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
+
+    /**
      * "Forgot PIN?": the PIN can't be recovered. Your saved places, tracks and recent searches are deleted and
      * MapsCtrl's settings reset (the ETA sharing server and topic included), and then the lock is turned off. The
      * downloaded maps, search, routing and terrain data stay. A navigation that's running goes on.
@@ -91,7 +100,7 @@ class AppContainer(val context: Context) {
             // A track that's being recorded isn't saved after everything else went.
             withContext(Dispatchers.Main) { if (recorder.recording.value) recorder.stop(save = false) }
             saved.wipe()
-            settings.update { AppSettings() }
+            settings.safe.wipe()
         }
         if (ok) AppLock.markUnlocked() else LockReset.tellFailed(context)
     }

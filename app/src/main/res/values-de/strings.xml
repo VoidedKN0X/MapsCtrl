@@ -305,6 +305,7 @@
     <string name="gpx_import_failed">Diese Datei konnte nicht als GPX gelesen werden.</string>
     <string name="gpx_exported">Exportiert</string>
     <string name="gpx_export_failed">Datei konnte nicht geschrieben werden.</string>
+    <string name="gpx_export_again">Nichts exportiert. Wähle erneut, was exportiert werden soll.</string>
     <string name="delete_place_title">%1$s löschen?</string>
     <string name="delete_saved_body">Er wird auf diesem Smartphone aus „Gespeichert“ entfernt.</string>
     <string name="unreadable_title">Gespeicherte Orte lassen sich nicht öffnen</string>
@@ -312,7 +313,7 @@
     <string name="unreadable_retry">Erneut versuchen</string>
     <string name="unreadable_start_empty">Leer beginnen</string>
     <string name="unreadable_start_empty_title">Ohne gespeicherte Daten beginnen?</string>
-    <string name="unreadable_start_empty_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Die nicht lesbaren Orte und Strecken werden auf diesem Smartphone beiseitegelegt, nicht gelöscht, aber MapsCtrl zeigt sie nicht an. Deine Karten und Einstellungen sind nicht betroffen.</string>
+    <string name="unreadable_start_empty_body">Mach das nur, wenn erneutes Versuchen nicht hilft. Was sich nicht öffnen lässt, bleibt auf diesem Telefon, wird nicht gelöscht und kommt von selbst zurück, falls der Schlüssel je wieder funktioniert. Ohne den Schlüssel kann es kein App-Update öffnen. Deine Karten und Einstellungen sind nicht betroffen, und du kannst eine früher exportierte GPX-Datei importieren.</string>
     <string name="group_tools">Werkzeuge</string>
     <string name="goto_coords">Zu Koordinaten gehen</string>
     <string name="goto_coords_subtitle">Dezimalgrad, Grad-Minuten-Sekunden oder ein geo:-Link</string>
@@ -515,6 +516,7 @@
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
@@ -556,4 +558,32 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_hello_world">🌍 Hallo, Welt!</string>
+    <string name="not_saved">Noch nicht gespeichert: Der Speicher des Smartphones ist voll, oder der sichere Speicher gibt den Schlüssel nicht heraus. MapsCtrl versucht es weiter, solange es läuft; bis dahin ist die Änderung nur im Arbeitsspeicher.</string>
+    <string name="start_empty_failed">Das hat nicht geklappt. Es wurde nichts geändert. Versuche es später erneut.</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn hilft nur \"PIN vergessen?\"; dort steht zuerst, was gelöscht wird.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und deine Daten behalten.</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Smartphone wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Smartphone neu.</string>
+    <string name="lock_no_answer">Der sichere Speicher des Smartphones hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Smartphone neu.</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_renew_intro_reset">Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie zuvor ist in Ordnung.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Daten behalten</string>
+    <string name="lock_reset_keep_body">Alles, was MapsCtrl speichert, bleibt. Nur das Entsperren per Fingerabdruck geht aus (in den Einstellungen wieder einschalten). Du bestätigst mit der Displaysperre deines Telefons und wählst dann eine neue PIN.</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="settings_file_unreadable">Geht gerade nicht: Deine Einstellungen können nicht gelesen werden. Öffne die App erneut, um es noch einmal zu versuchen oder neu zu beginnen.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

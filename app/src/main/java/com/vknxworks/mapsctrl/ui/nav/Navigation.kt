@@ -113,6 +113,7 @@ private fun Page(content: @Composable () -> Unit) {
 private fun UnreadableSaved() {
     val saved = LocalContext.current.container.saved
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding()) {
         MessageView(
@@ -122,7 +123,8 @@ private fun UnreadableSaved() {
             actionLabel = stringResource(R.string.unreadable_retry),
             onAction = { saved.retry() },
         )
-        TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
+        val mayStartEmpty by saved.mayStartEmpty.collectAsStateWithLifecycle()
+        if (mayStartEmpty) TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.unreadable_start_empty), color = CtrlColors.Muted)
         }
     }
@@ -134,7 +136,7 @@ private fun UnreadableSaved() {
             onDismiss = { confirm = false },
         ) {
             confirm = false
-            scope.launch { saved.startEmpty() }
+            scope.launch { if (!saved.startEmpty()) android.widget.Toast.makeText(context, R.string.start_empty_failed, android.widget.Toast.LENGTH_LONG).show() }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.vknxworks.mapsctrl
 
+import com.vknxworks.mapsctrl.ui.components.SettingsNotice
+import com.vknxworks.mapsctrl.ui.lock.AppLock
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -31,7 +33,12 @@ class MainActivity : ComponentActivity() {
         }
         // Hidden from screenshots until the saved settings say otherwise (and while the app lock covers it).
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        setContent { CtrlWindow(this) { AppRoot() } }
+        setContent {
+            CtrlWindow(this) {
+                AppRoot()
+                if (AppLock.request == null) SettingsNotice(container.settings.safe)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
