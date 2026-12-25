@@ -4,6 +4,13 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.4 (2026-12-26)
+
+CHECKED_LINE
+
+### Security
+- "Forgot PIN?" also deletes the key that your saved places and tracks were encrypted with, and only counts when that is gone too. Before, the key stayed on the phone, with nothing left to open.
+
 ## v0.17.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up places, and stand-ins for a busy and a lost key and for the fingerprint, without internet and without a crash: exporting one track, with MapsCtrl ended while the file was being picked, where 0.17.2 wrote the saved place into the file too and this version only the track; updating from 0.17.2 with the app lock on, where the saved place stayed; turning the lock off and on again; a busy key, which was said, and the places were back once it worked; a lost key, which was said, with "Start empty" as a choice, and the old places joined the new ones when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.17.2 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **With test commands instead of taps:** saving the made-up places and damaging the keys and files. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** downloading or importing a map, navigation, public transport, ntfy, your location, a phone that really lost its keys and a real fingerprint.

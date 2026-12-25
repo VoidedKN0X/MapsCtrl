@@ -7,6 +7,7 @@ import com.vknxworks.mapsctrl.data.MapRepository
 import com.vknxworks.mapsctrl.data.SegmentRepository
 import com.vknxworks.mapsctrl.data.TerrainJob
 import com.vknxworks.mapsctrl.data.TerrainRepository
+import com.vknxworks.mapsctrl.data.forgetSealed
 import com.vknxworks.mapsctrl.data.lock.LockReset
 import com.vknxworks.mapsctrl.data.lock.LockVault
 import com.vknxworks.mapsctrl.settings.AppSettings
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 /** Manual dependency container; one per process. */
 class AppContainer(val context: Context) {
@@ -101,6 +103,8 @@ class AppContainer(val context: Context) {
             withContext(Dispatchers.Main) { if (recorder.recording.value) recorder.stop(save = false) }
             saved.wipe()
             settings.safe.wipe()
+            // The key last: nothing else is encrypted with it.
+            if (!forgetSealed(dataKeys, saved::wipe)) throw IOException("the key stayed")
         }
         if (ok) AppLock.markUnlocked() else LockReset.tellFailed(context)
     }

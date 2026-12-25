@@ -241,13 +241,13 @@ class SavedRepository(private val context: Context, private val scope: Coroutine
         return data.waypoints.size to data.tracks.size
     }
 
-    /** Writes all places and tracks, or [only] this track, as GPX. Throws when they can't be opened: a file without them would look whole. */
     /** The saved track [id], once they have been read; null when it isn't there or they can't be opened. */
     suspend fun track(id: String): SavedTrack? {
         kept.ready.first { it }
         return if (unreadable.value) null else _tracks.value.firstOrNull { it.id == id }
     }
 
+    /** Writes all places and tracks, or [only] this track, as GPX. Throws when they can't be opened: a file without them would look whole. */
     suspend fun exportGpx(uri: Uri, only: SavedTrack? = null) = withContext(Dispatchers.IO) {
         kept.ready.first { it }
         if (only == null && unreadable.value) throw IOException("the saved places can't be opened")
