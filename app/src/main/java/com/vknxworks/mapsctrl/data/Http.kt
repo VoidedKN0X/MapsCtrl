@@ -212,13 +212,16 @@ object Http {
     fun isWebPage(contentType: String?): Boolean = contentType?.trim()?.startsWith("text/html", ignoreCase = true) == true
 
     /** POSTs a short text message (ntfy). Returns the HTTP status, or 0 when a web page came back. */
-    fun postText(url: String, body: String, headers: Map<String, String>): Int {
-        val c = open(url)
+    fun postText(url: String, body: String, headers: Map<String, String>): Int = sendText(open(url), body, headers)
+
+    internal fun sendText(c: HttpURLConnection, body: String, headers: Map<String, String>): Int {
         try {
             c.requestMethod = "POST"
             c.doOutput = true
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             c.setRequestProperty("Content-Type", "text/plain; charset=utf-8")
+            // A connection of its own: one kept from the last message may have been closed by the server meanwhile.
+            c.setRequestProperty("Connection", "close")
             val bytes = body.toByteArray(Charsets.UTF_8)
             // With a fixed length Android sends it once. Otherwise it may send it again when the connection ends before
             // the answer, and the message would arrive twice.
