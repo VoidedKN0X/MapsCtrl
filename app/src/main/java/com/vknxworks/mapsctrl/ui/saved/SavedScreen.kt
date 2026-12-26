@@ -321,7 +321,7 @@ fun modeLabel(m: TravelMode): Int = when (m) {
 }
 
 /** Removes the file at [uri] when there's nothing in it: the file page made it and nothing was written. An older file you picked stays. */
-private fun discardEmpty(context: Context, uri: Uri) {
+internal fun discardEmpty(context: Context, uri: Uri) {
     runCatching {
         if (context.contentResolver.openInputStream(uri)?.use { it.read() } == -1) DocumentsContract.deleteDocument(context.contentResolver, uri)
     }

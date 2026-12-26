@@ -581,7 +581,7 @@
     <string name="lock_reset_keep_confirm">Réinitialiser</string>
     <string name="lock_try_again">Réessayer</string>
     <string name="lock_try_pin">Saisir quand même le code PIN</string>
-    <string name="settings_file_unreadable">Impossible pour le moment : vos réglages ne peuvent pas être lus. Rouvrez l\'app pour réessayer ou recommencer.</string>
+    <string name="settings_file_unreadable">Pas maintenant : réglages illisibles. Rouvrez l\'app.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
     <string name="settings_unreadable_try_again">Réessayer</string>
