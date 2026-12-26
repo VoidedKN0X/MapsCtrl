@@ -574,4 +574,18 @@
     <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="unit_m">%1$d m</string>
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_ft">%1$d ft</string>
+    <string name="unit_mi">%1$s mi</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_mph">mph</string>
+    <string name="browse_source">download.mapsforge.org</string>
+    <string name="ntfy_server_hint">https://ntfy.example.org</string>
+    <string name="elevation_up">↑ %1$s</string>
+    <string name="elevation_down">↓ %1$s</string>
+    <string name="app_name">MapsCtrl</string>
+    <string name="source_subtitle">github.com/VoidedKN0X/MapsCtrl</string>
+    <string name="licence_subtitle">GNU General Public License v3.0</string>
+    <string name="about_footer">MapsCtrl %1$s · VKNXWorks</string>
 </resources>
