@@ -6,13 +6,14 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.17.4 (2026-12-26)
 
-CHECKED_LINE
+Checked before this release was published, with test builds shrunk like the released ones, made-up places and a made-up ntfy server, without internet and without a crash. **On a Samsung Galaxy S9:** updating from 0.17.3 with the app lock on, where both places stayed; a wrong PIN, after which every key looked as before; turning the lock off and on again with a restart after each, also with Cancel and Back tapped while it was being saved; typing four digits, turning the phone and finishing the PIN, in Dutch and German with large text; damaged settings, where saving them to a file said so, left no file and didn't change an earlier one; "Forgot PIN?" to the end, after which a new place was saved and still there after a restart; and two test messages to ntfy with a pause between them, which arrived once each, and once when no answer came. It opened in 0.32 seconds instead of 0.40 (average of three starts). **On an Android emulator:** turning the lock off and on, the turned PIN page, the fingerprint, which now asks for the PIN first, the first page in Dutch, German and French, and the pages with large text and in the light theme. **Only in automatic tests:** a lock that can't be turned off because the app locks at that moment, and a "Forgot PIN?" that couldn't delete everything. **Not tried:** downloading or importing a map, navigation, public transport, your location, and a real fingerprint.
 
 ### Security
 - "Forgot PIN?" also deletes the key that your saved places and tracks were encrypted with, and only counts when that is gone too. Before, the key stayed on the phone, with nothing left to open.
 
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+- A message to ntfy (sharing your ETA, or the test message) always gets a connection of its own and goes out once: when no answer comes, it isn't sent again.
 
 ### Fixed
 - Turning the lock off is refused when the app locks at that same moment.
