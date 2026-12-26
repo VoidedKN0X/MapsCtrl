@@ -57,7 +57,6 @@ import com.vknxworks.mapsctrl.data.lock.LockVault
 import com.vknxworks.mapsctrl.settings.AppSettings
 import com.vknxworks.mapsctrl.settings.LockTimeout
 import com.vknxworks.mapsctrl.ui.lock.PinRequest
-import com.vknxworks.mapsctrl.ui.lock.findActivity
 import com.vknxworks.mapsctrl.settings.MapStyle
 import com.vknxworks.mapsctrl.share.Ntfy
 import com.vknxworks.mapsctrl.ui.components.CtrlTextField
@@ -217,26 +216,7 @@ private fun PrivacyAndSecurityGroup(s: AppSettings, set: ((AppSettings) -> AppSe
                 checked = c.vault.biometricEnabled,
                 icon = Icons.Outlined.Fingerprint,
             ) { on ->
-                if (!on) {
-                    c.vault.disableBiometric()
-                } else if (bioAvailable) {
-                    val activity = context.findActivity()
-                    val cipher = c.vault.biometricEnrolCipher()
-                    if (activity == null || cipher == null) {
-                        Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                    } else {
-                        AppLock.biometricPrompt(
-                            activity,
-                            context.getString(R.string.lock_fingerprint_enable_title),
-                            context.getString(R.string.lock_fingerprint_enable_subtitle),
-                            cipher,
-                        ) { unlocked ->
-                            if (!c.vault.finishBiometricEnrol(unlocked)) {
-                                Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                }
+                if (!on) c.vault.disableBiometric() else if (bioAvailable) AppLock.request = PinRequest.FINGERPRINT
             }
             GroupChoice(
                 stringResource(R.string.lock_again),
