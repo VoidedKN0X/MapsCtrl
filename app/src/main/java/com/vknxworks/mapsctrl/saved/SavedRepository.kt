@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.saved
 
+import com.vknxworks.mapsctrl.data.ChosenFile
 import android.content.Context
 import android.net.Uri
 import com.vknxworks.mapsctrl.data.crypto.DataKeyStore
@@ -250,14 +251,17 @@ class SavedRepository(private val context: Context, private val scope: Coroutine
     /** Writes all places and tracks, or [only] this track, as GPX. Throws when they can't be opened: a file without them would look whole. */
     suspend fun exportGpx(uri: Uri, only: SavedTrack? = null) = withContext(Dispatchers.IO) {
         kept.ready.first { it }
-        if (only == null && unreadable.value) throw IOException("the saved places can't be opened")
+        if (only == null && unreadable.value) {
+            ChosenFile.deleteIfEmpty(context.contentResolver, uri)
+            throw IOException("the saved places can't be opened")
+        }
         val places = if (only == null) _places.value else emptyList()
         val tracks = if (only == null) _tracks.value else listOf(only)
         val data = GpxData(
             waypoints = places.map { GpxWaypoint(it.point, it.name, it.note.ifBlank { null }, Instant.ofEpochMilli(it.created)) },
             tracks = tracks.map { t -> GpxTrack(t.name, t.segments, t.times.map { s -> s.map { ms -> ms?.let { Instant.ofEpochMilli(it) } } }, t.elevations) },
         )
-        context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { Gpx.write(it, data, "MapsCtrl") }
+        ChosenFile.write(context.contentResolver, uri) { out -> out.bufferedWriter().use { Gpx.write(it, data, "MapsCtrl") } }
     }
 
     private companion object {
