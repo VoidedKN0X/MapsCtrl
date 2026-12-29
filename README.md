@@ -52,7 +52,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Opens `geo:` links** from other apps, at the zoom the link asks for
 - **Tap the tab you're on** to go back to the top of its page; on the Map tab, back to your position
 - **English, Dutch, French and German:** MapsCtrl follows your phone's language (Dutch in informal "je", for Belgium and the Netherlands; French in "vous"; German in "du"); other languages get English. Spoken directions use the same language when your phone's text-to-speech has a voice for it
-- **Ctrl / Pulse look:** dark and light, following your phone, one accent colour per app (or your wallpaper's), your phone's own fonts (none bundled)
+- **Ctrl Tonal look:** dark and light, following your phone, one accent colour per app (or your wallpaper's), your phone's own fonts (none bundled)
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 
 **Not yet:** Android Auto, contour lines and live traffic.
 
