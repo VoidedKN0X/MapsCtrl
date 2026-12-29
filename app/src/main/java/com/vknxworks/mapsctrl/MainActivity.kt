@@ -3,6 +3,7 @@ package com.vknxworks.mapsctrl
 import com.vknxworks.mapsctrl.ui.components.SettingsNotice
 import com.vknxworks.mapsctrl.ui.lock.AppLock
 import android.content.Intent
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import android.os.Bundle
 import android.view.WindowManager
@@ -95,7 +96,11 @@ class MainActivity : ComponentActivity() {
         val uri = newFile.result(data) ?: return
         val app = applicationContext
         container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            if (container.settings.known() == null) com.vknxworks.mapsctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri)
+            // While the saved places can't be opened, that is all MapsCtrl shows: no page is there to write the file.
+            container.saved.ready.first { it }
+            if (container.saved.unreadable.value || container.settings.known() == null) {
+                com.vknxworks.mapsctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri)
+            }
         }
     }
 }

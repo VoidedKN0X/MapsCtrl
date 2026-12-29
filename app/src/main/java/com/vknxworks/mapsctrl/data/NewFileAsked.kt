@@ -6,7 +6,7 @@ import android.os.Bundle
 
 /**
  * Remembers that Android's file page was opened for a new file. Android can end the app behind that page; when the
- * settings can't be read after that, the page that would write the file doesn't come back, and its empty file would be
+ * settings or the saved places can't be read after that, the page that would write the file doesn't come back, and its empty file would be
  * left. Only a file asked for before the app was ended is given back by [result]: otherwise that page is still there.
  */
 internal class NewFileAsked {
