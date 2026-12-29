@@ -262,7 +262,7 @@
     <string name="group_routing_data">Routendaten</string>
     <string name="routing_data_empty">Noch keine</string>
     <string name="routing_data_footer">Routendaten kommen in Kacheln von 5 mal 5 Grad von brouter.de. MapsCtrl fragt, bevor es die Kacheln für eine Route herunterlädt.</string>
-    <string name="downloads_sources">Karten und Suchdaten: download.mapsforge.org. Routendaten: brouter.de. Beide werden aus OpenStreetMap erstellt. Geländedaten: Terrain Tiles auf AWS Open Data. MapsCtrl verbindet sich nur, wenn du einen Download startest.</string>
+    <string name="downloads_sources">Karten und Suchdaten: download.mapsforge.org. Routendaten: brouter.de. Beide werden aus OpenStreetMap erstellt. Geländedaten: Terrain Tiles auf AWS Open Data. Sie werden nur geholt, wenn du einen Download startest.</string>
     <string name="downloading_map">Karte</string>
     <string name="downloading_search">Suchdaten</string>
     <string name="download_failed">Download fehlgeschlagen: %1$s</string>

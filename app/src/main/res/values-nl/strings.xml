@@ -257,7 +257,7 @@
     <string name="group_routing_data">Routegegevens</string>
     <string name="routing_data_empty">Nog geen</string>
     <string name="routing_data_footer">Routegegevens komen in tegels van 5 op 5 graden van brouter.de. MapsCtrl vraagt het eerst voor het de tegels downloadt die een route nodig heeft.</string>
-    <string name="downloads_sources">Kaarten en zoekgegevens: download.mapsforge.org. Routegegevens: brouter.de. Beide zijn gemaakt uit OpenStreetMap. Terreingegevens: Terrain Tiles op AWS Open Data. MapsCtrl maakt alleen verbinding als je een download start.</string>
+    <string name="downloads_sources">Kaarten en zoekgegevens: download.mapsforge.org. Routegegevens: brouter.de. Beide zijn gemaakt uit OpenStreetMap. Terreingegevens: Terrain Tiles op AWS Open Data. Ze worden alleen opgehaald als je een download start.</string>
     <string name="downloading_map">Kaart</string>
     <string name="downloading_search">Zoekgegevens</string>
     <string name="download_failed">Download mislukt: %1$s</string>

@@ -266,7 +266,7 @@
     <string name="group_routing_data">Données d\'itinéraire</string>
     <string name="routing_data_empty">Aucune pour l\'instant</string>
     <string name="routing_data_footer">Les données d\'itinéraire viennent de brouter.de en tuiles de 5 degrés sur 5. MapsCtrl demande avant de télécharger les tuiles nécessaires à un itinéraire.</string>
-    <string name="downloads_sources">Cartes et données de recherche : download.mapsforge.org. Données d\'itinéraire : brouter.de. Toutes deux issues d\'OpenStreetMap. Données de relief : Terrain Tiles sur AWS Open Data. MapsCtrl ne se connecte que lorsque vous lancez un téléchargement.</string>
+    <string name="downloads_sources">Cartes et données de recherche : download.mapsforge.org. Données d\'itinéraire : brouter.de. Toutes deux issues d\'OpenStreetMap. Données de relief : Terrain Tiles sur AWS Open Data. Elles ne sont récupérées que lorsque vous lancez un téléchargement.</string>
     <string name="downloading_map">Carte</string>
     <string name="downloading_search">Données de recherche</string>
     <string name="download_failed">Échec du téléchargement : %1$s</string>
