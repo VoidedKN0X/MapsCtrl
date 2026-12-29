@@ -3,6 +3,7 @@ package com.vknxworks.mapsctrl
 import com.vknxworks.mapsctrl.ui.components.SettingsNotice
 import com.vknxworks.mapsctrl.ui.lock.AppLock
 import android.content.Intent
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -22,9 +23,11 @@ import com.vknxworks.mapsctrl.ui.nav.AppRoot
 import com.vknxworks.mapsctrl.ui.theme.MapsCtrlTheme
 
 class MainActivity : ComponentActivity() {
+    private val newFile = com.vknxworks.mapsctrl.data.NewFileAsked()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        newFile.restore(savedInstanceState)
         enableEdgeToEdge()
         handledIntents = savedInstanceState?.getStringArrayList("handled_intents").orEmpty()
         if (savedInstanceState == null || isNewIntent(intent)) {
@@ -68,6 +71,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: android.os.Bundle) {
         super.onSaveInstanceState(outState)
+        newFile.save(outState)
         outState.putStringArrayList("handled_intents", ArrayList(handledIntents))
     }
 
@@ -75,6 +79,24 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         val data = intent?.data ?: return
         if (intent.action == Intent.ACTION_VIEW && data.scheme == "geo") container.pendingGeo.value = data.toString()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        newFile.opened(intent)
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = newFile.result(data) ?: return
+        val app = applicationContext
+        container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (container.settings.known() == null) com.vknxworks.mapsctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri)
+        }
     }
 }
 
