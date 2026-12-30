@@ -140,8 +140,10 @@ fun TransitTimeRow() {
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Schedule, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
-        Spacer(Modifier.width(10.dp))
+        if (!largeText()) { // (its room goes to the words)
+            Icon(Icons.Outlined.Schedule, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
+            Spacer(Modifier.width(10.dp))
+        }
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = lines(), overflow = TextOverflow.Ellipsis)
         Text(stringResource(R.string.transit_change_time), style = MaterialTheme.typography.labelLarge, color = CtrlColors.AccentText)
     }
