@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
  * so they stand beside each other, in the left and the right half.
  */
 @Composable
-internal fun onItsSide(): Boolean = LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp > it.screenHeightDp }
+internal fun onItsSide(): Boolean = LocalConfiguration.current.let { it.screenHeightDp < 600 && it.screenWidthDp > it.screenHeightDp }
 
 /** Half of the width on its side, else all of it. */
 internal fun Modifier.half(side: Boolean): Modifier = fillMaxWidth(if (side) 0.5f else 1f)

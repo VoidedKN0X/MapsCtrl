@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.remember
@@ -161,7 +162,7 @@ fun CtrlCard(
  */
 @Composable
 fun CtrlHeroCard(
-    label: String,
+    label: String?,
     modifier: Modifier = Modifier,
     meta: String? = null,
     onClick: (() -> Unit)? = null,
@@ -186,7 +187,7 @@ fun CtrlHeroCard(
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (label != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = CtrlType.LabelStrong, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (meta != null) Text(meta, style = CtrlType.LabelStrong, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -302,6 +303,7 @@ fun CtrlButton(
     enabled: Boolean = true,
     container: Color = PulseColors.Strong,
     content: Color = PulseColors.OnStrong,
+    narrow: Boolean = false,
 ) {
     Button(
         onClick = onClick,
@@ -314,13 +316,16 @@ fun CtrlButton(
             disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Inactive,
         ),
-        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = if (narrow) 10.dp else 22.dp, vertical = 12.dp),
     ) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // (narrow: one line that gets smaller, for a button between others)
+        val style = MaterialTheme.typography.titleMedium
+        if (narrow) Text(text, style = style, maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize, stepSize = 0.5.sp))
+        else Text(text, style = style, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

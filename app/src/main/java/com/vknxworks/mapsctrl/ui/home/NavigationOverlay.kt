@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -95,10 +96,30 @@ fun NavigationOverlay(
     val p = state.progress
     val side = onItsSide()
     val large = largeText()
+    val warnings = state.overSpeed || (settings.speedCameras && p?.cameraAhead != null)
+    // On its side and with larger text the zoom buttons stand beside the speed: at the edge they would cover a warning.
+    val inRow = side || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
     Box(Modifier.fillMaxSize()) {
         // Keeps the status bar readable over a light map.
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(CtrlColors.Background.copy(alpha = 0.85f)))
-        Column(Modifier.half(side).statusBarsPadding().sideScroll(side).padding(horizontal = Gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Right side: zoom and recenter.
+        val buttons: @Composable () -> Unit = {
+            CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.zoom_in), onClick = onZoomIn)
+            CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.zoom_out), onClick = onZoomOut)
+            if (panned && !inRow) CtrlSquareButton(Icons.Filled.MyLocation, stringResource(R.string.nav_recenter), onClick = onRecenter, tint = CtrlColors.AccentText)
+        }
+        if (!inRow) {
+            Column(Modifier.align(Alignment.CenterEnd).padding(end = Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
+        }
+
+        TopAndBottom(side) {
+        Column(
+            // (the half-clear background keeps the text readable over a light map)
+            Modifier.statusBarsPadding().then(if (side) Modifier.navigationBarsPadding() else Modifier)
+                .background(CtrlColors.Background.copy(alpha = 0.85f), RoundedCornerShape(bottomStart = if (side) 0.dp else 22.dp, bottomEnd = 22.dp))
+                .padding(horizontal = Gutter, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             val hint = p?.nextHint
             val label = when {
                 state.rerouting -> stringResource(R.string.nav_rerouting)
@@ -108,8 +129,14 @@ fun NavigationOverlay(
                 state.follow -> stringResource(R.string.follow_label)
                 else -> stringResource(R.string.nav_next)
             }
-            CtrlHeroCard(label = label) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            // With large text and a warning up, "then" stands beside the distance: a line more for the street's name.
+            val then = p?.followingHint?.takeIf { p.gapToFollowing < 300 && hint?.kind != TurnKind.ARRIVE }
+            // "Next" says the least then, so that word makes room too; "Off the route" and the like stay.
+            val tight = warnings && (side || large)
+            val plain = !state.rerouting && !state.waitingForLocation && p?.offRoute != true
+            val thenBeside = then != null && tight
+            CtrlHeroCard(label = if (tight && plain) null else label, modifier = Modifier.weight(1f, fill = false)) {
+                Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         if (state.rerouting) Icons.Outlined.Sync else turnIcon(hint?.kind ?: TurnKind.STRAIGHT),
                         null,
@@ -117,31 +144,32 @@ fun NavigationOverlay(
                     )
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            if (p != null) fmt.distance(p.distanceToNext, settings.units) else "–",
-                            style = CtrlType.Readout,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Readout.fontSize * 0.6f, maxFontSize = CtrlType.Readout.fontSize, stepSize = 1.sp),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (p != null) fmt.distance(p.distanceToNext, settings.units) else "–",
+                                style = CtrlType.Readout,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Readout.fontSize * 0.6f, maxFontSize = CtrlType.Readout.fontSize, stepSize = 1.sp),
+                            )
+                            if (then != null && thenBeside) {
+                                Spacer(Modifier.width(8.dp))
+                                Then(then)
+                            }
+                        }
                         Text(
                             if (state.follow) state.destination.name else if (hint != null) Instructions.title(fmt.words, hint) else state.destination.name,
                             style = MaterialTheme.typography.titleLarge,
-                            maxLines = if (side || large) 5 else 3,
+                            maxLines = if (inRow) 5 else 3,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 }
-                val then = p?.followingHint
-                if (then != null && p.gapToFollowing < 300 && hint?.kind != TurnKind.ARRIVE) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.nav_then).uppercase(), style = CtrlType.LabelStrong)
-                        Spacer(Modifier.width(8.dp))
-                        Icon(turnIcon(then.kind), null, Modifier.size(20.dp))
-                    }
-                }
+                if (then != null && !thenBeside) Then(then)
             }
             if (state.overSpeed) {
                 Row(
-                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(CtrlColors.Error).padding(horizontal = 16.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(CtrlColors.Error).padding(horizontal = 16.dp, vertical = if (tight) 6.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.Speed, null, Modifier.size(20.dp), tint = CtrlColors.OnError)
@@ -151,7 +179,7 @@ fun NavigationOverlay(
             }
             p?.cameraAhead?.takeIf { settings.speedCameras }?.let { d ->
                 Row(
-                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(CtrlColors.Error).padding(horizontal = 16.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(CtrlColors.Error).padding(horizontal = 16.dp, vertical = if (tight) 6.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.CameraAlt, null, Modifier.size(20.dp), tint = CtrlColors.OnError)
@@ -161,22 +189,9 @@ fun NavigationOverlay(
             }
         }
 
-        // Right side: zoom and recenter.
-        val buttons: @Composable () -> Unit = {
-            CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.zoom_in), onClick = onZoomIn)
-            CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.zoom_out), onClick = onZoomOut)
-            if (panned) CtrlSquareButton(Icons.Filled.MyLocation, stringResource(R.string.nav_recenter), onClick = onRecenter, tint = CtrlColors.AccentText)
-        }
-        if (side) {
-            Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = Gutter), horizontalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
-        } else if (!large) {
-            Column(Modifier.align(Alignment.CenterEnd).padding(end = Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
-        }
-
-        // On its side: the right half, under the zoom buttons.
+        // On its side: the right half.
         Column(
-            Modifier.align(if (side) Alignment.BottomEnd else Alignment.BottomCenter).half(side)
-                .then(if (side) Modifier.statusBarsPadding().padding(top = 48.dp) else Modifier)
+            Modifier.then(if (side) Modifier.statusBarsPadding() else Modifier)
                 .navigationBarsPadding().padding(horizontal = Gutter, vertical = if (side) 8.dp else 12.dp),
         ) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -193,8 +208,7 @@ fun NavigationOverlay(
                         Text(fmt.speedUnit(settings.units), style = CtrlType.Label, color = CtrlColors.Muted)
                     }
                 }
-                // Large text: the warnings above reach the middle of the screen, so the zoom buttons stand here.
-                if (large && !side) {
+                if (inRow) {
                     Spacer(Modifier.weight(1f))
                     buttons()
                 }
@@ -202,10 +216,10 @@ fun NavigationOverlay(
             Spacer(Modifier.height(10.dp))
             CtrlCard(if (side) Modifier.fillMaxWidth().weight(1f, fill = false) else Modifier.fillMaxWidth()) {
                 // On its side and with large text only the figures scroll: Mute and End always stay on the screen.
-                Column(if (side) Modifier.weight(1f, fill = false).sideScroll(true) else if (large) Modifier.heightIn(max = 150.dp).sideScroll(true) else Modifier) {
+                Column(if (side) Modifier.weight(1f, fill = false).sideScroll(true) else if (large) Modifier.heightIn(max = if (warnings) 108.dp else 150.dp).sideScroll(true) else Modifier) {
                 if (p?.arrived == true) {
                     SectionLabel(stringResource(R.string.nav_arrived_label))
-                    Text(state.destination.name, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(state.destination.name, style = MaterialTheme.typography.headlineSmall, maxLines = if (large) 4 else 2, overflow = TextOverflow.Ellipsis)
                 }
                 Readouts(large) { m ->
                     Readout(stringResource(R.string.nav_arrival), p?.let { fmt.arrival(it.timeLeftSeconds) } ?: "–", m)
@@ -243,10 +257,12 @@ fun NavigationOverlay(
                         onClick = { c.navigation.toggleMute() },
                         size = 52.dp,
                     )
+                    if (panned && inRow) CtrlSquareButton(Icons.Filled.MyLocation, stringResource(R.string.nav_recenter), onClick = onRecenter, tint = CtrlColors.AccentText, size = 52.dp)
                     com.vknxworks.mapsctrl.ui.components.CtrlButton(
                         stringResource(R.string.nav_end),
                         onClick = { c.navigation.stop() },
-                        icon = Icons.Outlined.Close,
+                        icon = if (panned && inRow) null else Icons.Outlined.Close,
+                        narrow = panned && inRow,
                         container = CtrlColors.Raised,
                         content = CtrlColors.Text,
                         modifier = Modifier.weight(1f),
@@ -254,6 +270,34 @@ fun NavigationOverlay(
                 }
             }
         }
+        }
+    }
+}
+
+/**
+ * The panel at the bottom gets the height it wants, the one at the top what is left, so that they never touch: what is
+ * short of room there is the street's name, never a warning. On its side they have a half of the width each.
+ */
+@Composable
+private fun TopAndBottom(side: Boolean, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxSize()) { (top, bottom), c ->
+        val w = if (side) c.maxWidth / 2 else c.maxWidth
+        val b = bottom.measure(androidx.compose.ui.unit.Constraints(w, w, 0, c.maxHeight))
+        val t = top.measure(androidx.compose.ui.unit.Constraints(w, w, 0, if (side) c.maxHeight else (c.maxHeight - b.height - 8.dp.roundToPx()).coerceAtLeast(0)))
+        layout(c.maxWidth, c.maxHeight) {
+            t.place(0, 0)
+            b.place(c.maxWidth - w, c.maxHeight - b.height)
+        }
+    }
+}
+
+/** The turn right after the next one. */
+@Composable
+private fun Then(hint: com.vknxworks.mapsctrl.routing.TurnHint) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.nav_then).uppercase(), style = CtrlType.LabelStrong)
+        Spacer(Modifier.width(8.dp))
+        Icon(turnIcon(hint.kind), null, Modifier.size(20.dp))
     }
 }
 
