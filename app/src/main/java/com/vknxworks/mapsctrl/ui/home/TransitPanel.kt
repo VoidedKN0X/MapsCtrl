@@ -145,6 +145,7 @@ fun TransitTimeRow() {
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = lines(), overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.transit_change_time), style = MaterialTheme.typography.labelLarge, color = CtrlColors.AccentText)
     }
     if (open) TransitTimeSheet(state.time, onDismiss = { open = false }) { t -> open = false; c.planner.setTransitTime(t) }
@@ -447,15 +448,21 @@ private fun TransitLegBody(leg: TransitLeg, startName: String?) {
             )
         }
         Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LineBadge(leg)
-            Spacer(Modifier.width(8.dp))
+        val direction: @Composable () -> Unit = {
             Text(
                 leg.headsign?.let { stringResource(R.string.transit_towards, it) } ?: leg.lineLongName.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = lines(),
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (largeText()) { // (beside a long line name only a few letters would fit)
+            LineBadge(leg)
+            direction()
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
+            LineBadge(leg)
+            Spacer(Modifier.width(8.dp))
+            direction()
         }
         val extra = buildList {
             add(pluralStringResource(R.plurals.transit_stops, leg.intermediateStops + 1, leg.intermediateStops + 1))
