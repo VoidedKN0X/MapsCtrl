@@ -96,6 +96,17 @@ internal fun fitShares(height: Int, topPx: Int, bottomPx: Int, density: Float): 
     return top to bottom
 }
 
+/**
+ * Where the middle of the map has to be so that [p] stands [dx] pixels right of it and [dy] below it on a map turned
+ * with [heading] up, at [metersPerPixel].
+ */
+internal fun middleFor(p: LatLon, dx: Float, dy: Float, heading: Float, metersPerPixel: Double): LatLon {
+    val h = Math.toRadians(heading.toDouble())
+    val north = (Math.cos(h) * dy + Math.sin(h) * dx) * metersPerPixel
+    val east = (Math.sin(h) * dy - Math.cos(h) * dx) * metersPerPixel
+    return LatLon(p.lat + north / 111_320.0, p.lon + east / (111_320.0 * Math.cos(Math.toRadians(p.lat)).coerceAtLeast(0.01)))
+}
+
 /** Frees the themes of renderers that are no longer used, once their last tiles are surely done. */
 private val retired: java.util.concurrent.ScheduledExecutorService = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
     Thread(r, "map-retire").apply { isDaemon = true }
@@ -439,6 +450,15 @@ class MapController(
         if (topPx <= 0 || bottomPx <= 0) { fit(points); return }
         val (top, bottom) = fitShares(h, topPx, bottomPx, context.resources.displayMetrics.density)
         fit(points, top = top, bottom = bottom)
+    }
+
+    /** Follows [p] with [heading] up; it stands at ([x], [y]) in the view, where the panels leave the map free. */
+    fun followAt(p: LatLon, heading: Float, x: Float, y: Float) {
+        val pos = view.model.mapViewPosition
+        val mpp = Math.cos(Math.toRadians(p.lat)) * 2 * Math.PI * 6378137.0 / (view.model.displayModel.tileSize * Math.pow(2.0, pos.zoomLevel.toDouble()))
+        val m = if (view.width <= 0) p else middleFor(p, x - view.width / 2f, y - view.height / 2f, heading, mpp)
+        pos.center = LatLong(m.lat, m.lon)
+        rotate(heading)
     }
 
     /** Turns the map so [heading] (degrees) points up; 0 is north up. */

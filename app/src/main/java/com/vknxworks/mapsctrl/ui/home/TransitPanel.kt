@@ -114,7 +114,8 @@ fun TransitChip(selected: Boolean, modifier: Modifier) {
     ) {
         Icon(Icons.Filled.DirectionsTransit, null, Modifier.size(18.dp), tint = if (selected) CtrlColors.OnAccent else CtrlColors.Text)
         Spacer(Modifier.height(2.dp))
-        Text(stringResource(R.string.mode_transit), style = MaterialTheme.typography.labelSmall, color = if (selected) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(stringResource(R.string.mode_transit), style = MaterialTheme.typography.labelSmall, color = if (selected) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelSmall.fontSize * 0.7f, maxFontSize = MaterialTheme.typography.labelSmall.fontSize, stepSize = 0.5.sp))
     }
 }
 
@@ -141,7 +142,7 @@ fun TransitTimeRow() {
     ) {
         Icon(Icons.Outlined.Schedule, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(stringResource(R.string.transit_change_time), style = MaterialTheme.typography.labelLarge, color = CtrlColors.AccentText)
     }
     if (open) TransitTimeSheet(state.time, onDismiss = { open = false }) { t -> open = false; c.planner.setTransitTime(t) }
@@ -223,14 +224,15 @@ private fun TransitTimeSheet(current: TransitTime, onDismiss: () -> Unit, onPick
 private fun Choice(text: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier
-            .height(40.dp)
+            .heightIn(min = 40.dp)
             .clip(CtrlShapes.Control)
             .background(if (on) CtrlColors.Accent else CtrlColors.Raised)
             .clickable(role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 0.5.sp))
     }
 }
 
@@ -368,6 +370,10 @@ private fun JourneyCard(j: Itinerary, selected: Boolean, expanded: Boolean, star
     }
 }
 
+/** The column of times, as wide as the text is large: "06:02" stays on one line. */
+@Composable
+private fun timeWidth() = 52.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+
 /** One leg, opened: walk to where, or the ride with line, direction, platform, stops and times. */
 @Composable
 private fun LegRow(leg: TransitLeg, startName: String?, endName: String?) {
@@ -376,7 +382,7 @@ private fun LegRow(leg: TransitLeg, startName: String?, endName: String?) {
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val toName = endName ?: leg.to.name
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text(time(leg.start), style = CtrlType.Data, color = CtrlColors.Text, modifier = Modifier.width(52.dp))
+        Text(time(leg.start), style = CtrlType.Data, color = CtrlColors.Text, modifier = Modifier.width(timeWidth()))
         Column(Modifier.weight(1f)) {
             if (!leg.kind.isTransit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -396,7 +402,7 @@ private fun LegRow(leg: TransitLeg, startName: String?, endName: String?) {
     }
     if (leg.kind.isTransit) {
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-            Text(time(leg.end), style = CtrlType.Data, color = CtrlColors.Text, modifier = Modifier.width(52.dp))
+            Text(time(leg.end), style = CtrlType.Data, color = CtrlColors.Text, modifier = Modifier.width(timeWidth()))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.transit_get_off, toName), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 (leg.to.track ?: leg.to.scheduledTrack)?.let { Text(stringResource(R.string.transit_platform, it), style = CtrlType.Data, color = CtrlColors.Muted) }

@@ -283,7 +283,9 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
     }
 
     // Your position and heading on the map, and the map following you.
-    PositionFeed(controller, state, navigating = nav != null)
+    // Where the navigation panels leave the map free for your position.
+    var navSpot by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
+    PositionFeed(controller, state, navigating = nav != null, spot = navSpot)
     LaunchedEffect(nav != null) {
         if (nav != null) {
             state.navPanned = false
@@ -399,6 +401,7 @@ private fun HomeContent(start: AppSettings, openedMaps: OpenedMaps?) {
                     onRecenter = { state.navPanned = false },
                     onZoomIn = controller::zoomIn,
                     onZoomOut = controller::zoomOut,
+                    onFree = { navSpot = it },
                 )
                 planning -> RoutePanel(
                     plan = plan,
@@ -495,7 +498,7 @@ private fun com.vknxworks.mapsctrl.nav.PlanState.destinationSet() = destination 
  * second) only recompose this, not the whole home screen.
  */
 @Composable
-private fun PositionFeed(controller: MapController, state: HomeState, navigating: Boolean) {
+private fun PositionFeed(controller: MapController, state: HomeState, navigating: Boolean, spot: androidx.compose.ui.geometry.Offset?) {
     val c = LocalContext.current.container
     val fix by c.location.fix.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -509,12 +512,17 @@ private fun PositionFeed(controller: MapController, state: HomeState, navigating
     val compass = rememberCompass(gate.sensorNeeded(wanted, hasCompass, fix?.speed, fix?.bearing))
     val heading: Float? = gate.heading(fix != null, wanted, hasCompass, fix?.speed, fix?.bearing, compass)
     LaunchedEffect(fix, heading) { controller.setFix(fix, heading) }
-    // Follow your position; while navigating, heading up.
-    LaunchedEffect(fix, state.follow, navigating, state.navPanned, heading) {
+    // Follow your position; while navigating, heading up and where the panels leave the map free ([spot]). Zooming keeps
+    // the middle of the map, not your position, so it's put right after that too.
+    val zoom by remember(controller) { controller.camera.map { Math.round(it.zoom) }.distinctUntilChanged() }.collectAsStateWithLifecycle(0L)
+    LaunchedEffect(fix, state.follow, navigating, state.navPanned, heading, spot, if (navigating) zoom else 0L) {
         val f = fix ?: return@LaunchedEffect
         if (navigating && !state.navPanned) {
-            controller.moveTo(f.point, animate = false)
-            controller.rotate(heading ?: 0f)
+            if (spot != null) controller.followAt(f.point, heading ?: 0f, spot.x, spot.y)
+            else {
+                controller.moveTo(f.point, animate = false)
+                controller.rotate(heading ?: 0f)
+            }
         } else if (state.follow != Follow.OFF && !navigating) {
             controller.moveTo(f.point)
             if (state.follow == Follow.COMPASS) controller.rotate(heading ?: 0f)

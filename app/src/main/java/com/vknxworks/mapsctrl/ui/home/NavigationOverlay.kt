@@ -51,6 +51,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,6 +101,8 @@ fun NavigationOverlay(
     onRecenter: () -> Unit,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
+    /** Where in this view your position is free of the panels. */
+    onFree: (Offset) -> Unit,
 ) {
     val c = LocalContext.current.container
     val fmt = rememberFmt()
@@ -98,7 +111,7 @@ fun NavigationOverlay(
     val large = largeText()
     val warnings = state.overSpeed || (settings.speedCameras && p?.cameraAhead != null)
     // On its side and with larger text the zoom buttons stand beside the speed: at the edge they would cover a warning.
-    val inRow = side || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
+    val inRow = side || LocalDensity.current.fontScale > 1.1f
     Box(Modifier.fillMaxSize()) {
         // Keeps the status bar readable over a light map.
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(CtrlColors.Background.copy(alpha = 0.85f)))
@@ -112,7 +125,9 @@ fun NavigationOverlay(
             Column(Modifier.align(Alignment.CenterEnd).padding(end = Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
         }
 
-        TopAndBottom(side) {
+        // The gap between the speed and the zoom buttons: the last free place when the panels leave none between them.
+        var gap by remember { mutableStateOf(Rect.Zero) }
+        TopAndBottom(side, gap, onFree) {
         Column(
             // (the half-clear background keeps the text readable over a light map)
             Modifier.statusBarsPadding().then(if (side) Modifier.navigationBarsPadding() else Modifier)
@@ -209,7 +224,7 @@ fun NavigationOverlay(
                     }
                 }
                 if (inRow) {
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.weight(1f).height(48.dp).onGloballyPositioned { gap = it.boundsInRoot() })
                     buttons()
                 }
             }
@@ -279,16 +294,34 @@ fun NavigationOverlay(
  * short of room there is the street's name, never a warning. On its side they have a half of the width each.
  */
 @Composable
-private fun TopAndBottom(side: Boolean, content: @Composable () -> Unit) {
+private fun TopAndBottom(side: Boolean, gap: Rect, onFree: (Offset) -> Unit, content: @Composable () -> Unit) {
+    val bar = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val density = LocalDensity.current.density
+    val scope = rememberCoroutineScope()
+    var last by remember { mutableStateOf<Offset?>(null) }
     androidx.compose.ui.layout.Layout(content, Modifier.fillMaxSize()) { (top, bottom), c ->
         val w = if (side) c.maxWidth / 2 else c.maxWidth
         val b = bottom.measure(androidx.compose.ui.unit.Constraints(w, w, 0, c.maxHeight))
         val t = top.measure(androidx.compose.ui.unit.Constraints(w, w, 0, if (side) c.maxHeight else (c.maxHeight - b.height - 8.dp.roundToPx()).coerceAtLeast(0)))
+        val spot = freeSpot(c.maxWidth, c.maxHeight, side, if (side) bar else t.height, c.maxHeight - b.height, gap, density)
         layout(c.maxWidth, c.maxHeight) {
             t.place(0, 0)
             b.place(c.maxWidth - w, c.maxHeight - b.height)
+            if (spot != last) { last = spot; scope.launch { onFree(spot) } }
         }
     }
+}
+
+/**
+ * Where your position stands on the map while navigating: in the middle as long as that is free, else as close to it as
+ * the panels let it, from [from] to [to] pixels down; on its side in the right half. Without room for the arrow there
+ * it's the [gap] between the speed and the zoom buttons.
+ */
+internal fun freeSpot(width: Int, height: Int, side: Boolean, from: Int, to: Int, gap: Rect, density: Float): Offset {
+    val room = 28 * density
+    val x = if (side) width * 0.75f else width / 2f
+    if (to - from >= 2 * room) return Offset(x, (height / 2f).coerceIn(from + room, to - room))
+    return if (gap.width >= room) gap.center else Offset(x, (from + to) / 2f)
 }
 
 /** The turn right after the next one. */

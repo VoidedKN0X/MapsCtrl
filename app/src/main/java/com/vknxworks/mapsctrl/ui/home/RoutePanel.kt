@@ -213,7 +213,9 @@ fun RoutePanel(
 
         // ---- Bottom: status and Start (with a route only what stands above Start scrolls) ----
         val ready = !plan.transit && plan.status is PlanStatus.Ready
-        CtrlCard(Modifier.align(if (side) Alignment.BottomEnd else Alignment.BottomCenter).onSizeChanged { bottomPx = it.height; panels() }.half(side).then(if (side) Modifier.statusBarsPadding() else Modifier.heightIn(max = most)).navigationBarsPadding().then(if (ready) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = Gutter, vertical = 12.dp)) {
+        // (the list of journeys scrolls by itself)
+        val journeys = plan.transit && plan.status != PlanStatus.NoLocation && c.transit.state.collectAsStateWithLifecycle().value.status is com.vknxworks.mapsctrl.transit.TransitStatus.Ready
+        CtrlCard(Modifier.align(if (side) Alignment.BottomEnd else Alignment.BottomCenter).onSizeChanged { bottomPx = it.height; panels() }.half(side).then(if (side) Modifier.statusBarsPadding() else Modifier.heightIn(max = most)).navigationBarsPadding().then(if (ready || journeys) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = Gutter, vertical = 12.dp)) {
             if (plan.transit && plan.status != PlanStatus.NoLocation) {
                 TransitResults(plan)
             } else when (val s = plan.status) {
