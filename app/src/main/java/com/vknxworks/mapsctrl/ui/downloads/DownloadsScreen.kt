@@ -1,6 +1,7 @@
 package com.vknxworks.mapsctrl.ui.downloads
 
 import androidx.compose.foundation.layout.heightIn
+import com.vknxworks.mapsctrl.ui.components.textLines
 import com.vknxworks.mapsctrl.ui.components.ButtonRow
 import com.vknxworks.mapsctrl.ui.nav.OnTabReselect
 import com.vknxworks.mapsctrl.ui.home.TAB_DOWNLOADS
@@ -416,7 +417,7 @@ private fun BrowseScreen(path: String, onOpen: (String) -> Unit, onBack: () -> U
                 Text(
                     if (path.isEmpty()) stringResource(R.string.add_maps) else DirectoryIndex.displayName(path.trimEnd('/').substringAfterLast('/')),
                     style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1,
+                    maxLines = textLines(1),
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(stringResource(R.string.browse_source), style = CtrlType.Data, color = CtrlColors.Muted)

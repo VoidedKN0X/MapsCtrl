@@ -6,6 +6,7 @@ import android.provider.DocumentsContract
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.vknxworks.mapsctrl.ui.components.textLines
 import com.vknxworks.mapsctrl.ui.components.ButtonRow
 import com.vknxworks.mapsctrl.ui.home.TAB_SAVED
 import com.vknxworks.mapsctrl.ui.nav.ScrollToTopOnReselect
@@ -275,7 +276,7 @@ private fun TrackSheet(track: SavedTrack, initialMode: TravelMode, onDismiss: ()
     var mode by remember { mutableStateOf(initialMode) }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Gutter).navigationBarsPadding()) {
-            Text(track.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(track.name, style = MaterialTheme.typography.titleLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             Text(
                 listOfNotNull(fmt.distance(track.lengthMeters, settings.units), duration?.let { fmt.duration(it) }).joinToString(" · "),
