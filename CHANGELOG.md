@@ -4,7 +4,7 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.17.6 (2026-12-30)
+## v0.17.6 (2026-12-31)
 
 ### Fixed
 - **With large text, the choices under "Follow as" on a saved track can all be read.** The last one was only dots. They wrap to the next line now.
