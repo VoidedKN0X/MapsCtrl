@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -92,10 +93,12 @@ fun NavigationOverlay(
     val c = LocalContext.current.container
     val fmt = rememberFmt()
     val p = state.progress
+    val side = onItsSide()
+    val large = largeText()
     Box(Modifier.fillMaxSize()) {
         // Keeps the status bar readable over a light map.
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(CtrlColors.Background.copy(alpha = 0.85f)))
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.half(side).statusBarsPadding().sideScroll(side).padding(horizontal = Gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val hint = p?.nextHint
             val label = when {
                 state.rerouting -> stringResource(R.string.nav_rerouting)
@@ -122,7 +125,7 @@ fun NavigationOverlay(
                         Text(
                             if (state.follow) state.destination.name else if (hint != null) Instructions.title(fmt.words, hint) else state.destination.name,
                             style = MaterialTheme.typography.titleLarge,
-                            maxLines = 2,
+                            maxLines = if (side || large) 5 else 3,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -159,13 +162,23 @@ fun NavigationOverlay(
         }
 
         // Right side: zoom and recenter.
-        Column(Modifier.align(Alignment.CenterEnd).padding(end = Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val buttons: @Composable () -> Unit = {
             CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.zoom_in), onClick = onZoomIn)
             CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.zoom_out), onClick = onZoomOut)
             if (panned) CtrlSquareButton(Icons.Filled.MyLocation, stringResource(R.string.nav_recenter), onClick = onRecenter, tint = CtrlColors.AccentText)
         }
+        if (side) {
+            Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = Gutter), horizontalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
+        } else if (!large) {
+            Column(Modifier.align(Alignment.CenterEnd).padding(end = Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
+        }
 
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp)) {
+        // On its side: the right half, under the zoom buttons.
+        Column(
+            Modifier.align(if (side) Alignment.BottomEnd else Alignment.BottomCenter).half(side)
+                .then(if (side) Modifier.statusBarsPadding().padding(top = 48.dp) else Modifier)
+                .navigationBarsPadding().padding(horizontal = Gutter, vertical = if (side) 8.dp else 12.dp),
+        ) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val limit = p?.speedLimit?.takeIf { settings.speedLimit }
                 if (limit != null) SpeedLimitSign(limit)
@@ -180,39 +193,47 @@ fun NavigationOverlay(
                         Text(fmt.speedUnit(settings.units), style = CtrlType.Label, color = CtrlColors.Muted)
                     }
                 }
+                // Large text: the warnings above reach the middle of the screen, so the zoom buttons stand here.
+                if (large && !side) {
+                    Spacer(Modifier.weight(1f))
+                    buttons()
+                }
             }
             Spacer(Modifier.height(10.dp))
-            CtrlCard(Modifier.fillMaxWidth()) {
+            CtrlCard(if (side) Modifier.fillMaxWidth().weight(1f, fill = false) else Modifier.fillMaxWidth()) {
+                // On its side and with large text only the figures scroll: Mute and End always stay on the screen.
+                Column(if (side) Modifier.weight(1f, fill = false).sideScroll(true) else if (large) Modifier.heightIn(max = 150.dp).sideScroll(true) else Modifier) {
                 if (p?.arrived == true) {
                     SectionLabel(stringResource(R.string.nav_arrived_label))
                     Text(state.destination.name, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Readout(stringResource(R.string.nav_arrival), p?.let { fmt.arrival(it.timeLeftSeconds) } ?: "–", Modifier.weight(1f))
-                    Readout(stringResource(R.string.nav_time_left), p?.let { fmt.duration(it.timeLeftSeconds) } ?: "–", Modifier.weight(1f))
-                    Readout(stringResource(R.string.nav_distance_left), p?.let { fmt.distance(it.distanceLeft, settings.units) } ?: "–", Modifier.weight(1f))
+                Readouts(large) { m ->
+                    Readout(stringResource(R.string.nav_arrival), p?.let { fmt.arrival(it.timeLeftSeconds) } ?: "–", m)
+                    Readout(stringResource(R.string.nav_time_left), p?.let { fmt.duration(it.timeLeftSeconds) } ?: "–", m)
+                    Readout(stringResource(R.string.nav_distance_left), p?.let { fmt.distance(it.distanceLeft, settings.units) } ?: "–", m)
                 }
                 state.stops.firstOrNull()?.let { stop ->
-                    Text(stringResource(R.string.nav_next_stop, stop.name), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                    Text(stringResource(R.string.nav_next_stop, stop.name), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                 }
                 if (state.follow) {
                     val st = state.stats
                     Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Readout(stringResource(R.string.follow_done), st?.let { fmt.distance(it.distance, settings.units) } ?: "–", Modifier.weight(1f))
-                        Readout(stringResource(R.string.follow_moving), st?.let { fmt.duration(it.movingMs / 1000.0) } ?: "–", Modifier.weight(1f))
-                        Readout(stringResource(R.string.follow_average), st?.takeIf { it.movingMs > 0 }?.let { fmt.speed(it.movingAverage.toFloat(), settings.units) + " " + fmt.speedUnit(settings.units) } ?: "–", Modifier.weight(1f))
+                    Readouts(large) { m ->
+                        Readout(stringResource(R.string.follow_done), st?.let { fmt.distance(it.distance, settings.units) } ?: "–", m)
+                        Readout(stringResource(R.string.follow_moving), st?.let { fmt.duration(it.movingMs / 1000.0) } ?: "–", m)
+                        Readout(stringResource(R.string.follow_average), st?.takeIf { it.movingMs > 0 }?.let { fmt.speed(it.movingAverage.toFloat(), settings.units) + " " + fmt.speedUnit(settings.units) } ?: "–", m)
                     }
                     val elevation = state.elevation
                     if (elevation != null && p != null) {
                         val along = (state.route.cumulative.lastOrNull() ?: 0.0) - p.distanceLeft
                         Spacer(Modifier.height(10.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Readout(stringResource(R.string.follow_climb_left), fmt.height(elevation.ascentAfter(along), settings.units), Modifier.weight(1f))
-                            Readout(stringResource(R.string.follow_progress), "${((along / (state.route.cumulative.lastOrNull() ?: 1.0).coerceAtLeast(1.0)) * 100).toInt().coerceIn(0, 100)} %", Modifier.weight(1f))
-                            Readout(stringResource(R.string.follow_top_speed), st?.let { fmt.speed(it.maxSpeed, settings.units) + " " + fmt.speedUnit(settings.units) } ?: "–", Modifier.weight(1f))
+                        Readouts(large) { m ->
+                            Readout(stringResource(R.string.follow_climb_left), fmt.height(elevation.ascentAfter(along), settings.units), m)
+                            Readout(stringResource(R.string.follow_progress), "${((along / (state.route.cumulative.lastOrNull() ?: 1.0).coerceAtLeast(1.0)) * 100).toInt().coerceIn(0, 100)} %", m)
+                            Readout(stringResource(R.string.follow_top_speed), st?.let { fmt.speed(it.maxSpeed, settings.units) + " " + fmt.speedUnit(settings.units) } ?: "–", m)
                         }
                     }
+                }
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -236,8 +257,22 @@ fun NavigationOverlay(
     }
 }
 
+/** Three figures beside each other; with large text under each other, so that none is cut. */
+@Composable
+private fun Readouts(large: Boolean, content: @Composable (Modifier) -> Unit) {
+    if (large) Column { content(Modifier.fillMaxWidth()) }
+    else Row(verticalAlignment = Alignment.CenterVertically) { content(Modifier.weight(1f)) }
+}
+
 @Composable
 private fun Readout(label: String, value: String, modifier: Modifier) {
+    if (largeText()) {
+        androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(label)
+            Text(value, style = CtrlType.Data.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = CtrlColors.Text)
+        }
+        return
+    }
     Column(modifier) {
         SectionLabel(label)
         Spacer(Modifier.height(4.dp))

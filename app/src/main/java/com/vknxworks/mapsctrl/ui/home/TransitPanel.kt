@@ -104,7 +104,7 @@ fun TransitChip(selected: Boolean, modifier: Modifier) {
     // Same shape as the travel mode chips: the label under the icon.
     androidx.compose.foundation.layout.Column(
         modifier
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .clip(CtrlShapes.Control)
             .background(if (selected) CtrlColors.Accent else CtrlColors.Raised)
             .clickable(role = Role.Tab) { if (!selected) c.planner.setTransit() }

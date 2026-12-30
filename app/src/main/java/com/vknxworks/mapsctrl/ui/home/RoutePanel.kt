@@ -70,6 +70,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.vknxworks.mapsctrl.ui.components.ButtonRow
 import com.vknxworks.mapsctrl.R
 import com.vknxworks.mapsctrl.container
 import com.vknxworks.mapsctrl.nav.AlternativesState
@@ -126,11 +129,21 @@ fun RoutePanel(
     var addingStop by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf(false) }
 
+    // On its side the two cards stand beside each other: nothing above or below them to keep the route clear of.
+    val side = onItsSide()
+    // Upright the lower card takes at most half of the screen, the upper one what is left, and each scrolls in it:
+    // large text, or many stops. (With large text the travel modes above need the most room.)
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+    val most = screen * (if (largeText()) 0.4f else 0.5f)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val above = screen - with(density) { bottomPx.toDp() }
+    fun panels() = if (side) onPanels(0, 0) else onPanels(topPx, bottomPx)
+
     Box(Modifier.fillMaxSize()) {
         // Keeps the status bar readable over a light map.
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(CtrlColors.Background.copy(alpha = 0.85f)))
         // ---- Top: from / to / mode ----
-        CtrlCard(Modifier.onSizeChanged { topPx = it.height; onPanels(topPx, bottomPx) }.fillMaxWidth().statusBarsPadding().padding(horizontal = Gutter, vertical = 8.dp)) {
+        CtrlCard(Modifier.onSizeChanged { topPx = it.height; panels() }.half(side).then(if (side) Modifier else Modifier.heightIn(max = above)).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = { c.planner.close() }, size = 40.dp)
                 Spacer(Modifier.width(12.dp))
@@ -160,7 +173,11 @@ fun RoutePanel(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // With large text three on a line, so that their names are whole.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = if (largeText()) 3 else 5,
+            ) {
                 val mode = plan.mode.takeIf { !plan.transit }
                 // Four chips need smaller labels to fit a phone's width.
                 val compact = true
@@ -194,8 +211,9 @@ fun RoutePanel(
         // Transit hidden in Settings while it was picked: back to the usual mode.
         LaunchedEffect(settings.transitEnabled) { if (!settings.transitEnabled && plan.transit) c.planner.setMode(plan.mode) }
 
-        // ---- Bottom: status and Start ----
-        CtrlCard(Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomPx = it.height; onPanels(topPx, bottomPx) }.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp)) {
+        // ---- Bottom: status and Start (with a route only what stands above Start scrolls) ----
+        val ready = !plan.transit && plan.status is PlanStatus.Ready
+        CtrlCard(Modifier.align(if (side) Alignment.BottomEnd else Alignment.BottomCenter).onSizeChanged { bottomPx = it.height; panels() }.half(side).then(if (side) Modifier.statusBarsPadding() else Modifier.heightIn(max = most)).navigationBarsPadding().then(if (ready) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = Gutter, vertical = 12.dp)) {
             if (plan.transit && plan.status != PlanStatus.NoLocation) {
                 TransitResults(plan)
             } else when (val s = plan.status) {
@@ -209,9 +227,9 @@ fun RoutePanel(
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(if (hasPermission) R.string.route_no_location_wait else R.string.route_no_location_body), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (!hasPermission) CtrlButton(stringResource(R.string.location_allow), onClick = onAskLocation, modifier = Modifier.weight(1f))
-                        CtrlSecondaryButton(onClick = { choosingStart = true }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.route_choose_start)) }
+                    ButtonRow(Modifier.fillMaxWidth()) {
+                        if (!hasPermission) CtrlButton(stringResource(R.string.location_allow), onClick = onAskLocation)
+                        CtrlSecondaryButton(onClick = { choosingStart = true }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.route_choose_start)) }
                     }
                     LaunchedEffect(hasLocation) { if (hasLocation) c.planner.compute() }
                 }
@@ -260,6 +278,7 @@ fun RoutePanel(
                 }
                 is PlanStatus.Ready -> {
                     val r = plan.chosen ?: s.route
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(fmt.duration(r.durationSeconds), style = CtrlType.Readout, color = CtrlColors.Text, modifier = Modifier.weight(1f, fill = false))
                         Spacer(Modifier.width(12.dp))
@@ -275,11 +294,12 @@ fun RoutePanel(
                             Text(stringResource(R.string.moped_notice), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
                         }
                     }
-                    Spacer(Modifier.height(14.dp))
-                    CtrlButton(stringResource(R.string.nav_start), onClick = onStart, icon = Icons.Filled.Navigation, modifier = Modifier.fillMaxWidth())
                     if (plan.start is RouteStart.At) {
                         Text(stringResource(R.string.route_start_elsewhere), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(top = 8.dp))
                     }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    CtrlButton(stringResource(R.string.nav_start), onClick = onStart, icon = Icons.Filled.Navigation, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -425,10 +445,11 @@ fun avoidLabel(a: Avoid): Int = when (a) {
 @Composable
 private fun StopRow(name: String, canMoveUp: Boolean, onMoveUp: () -> Unit, onRemove: () -> Unit) {
     Row(Modifier.fillMaxWidth().topDivider().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.FiberManualRecord, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
+        val large = largeText()
+        Icon(Icons.Outlined.FiberManualRecord, if (large) stringResource(R.string.route_via) else null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.route_via).uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.width(44.dp))
-        Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (!large) Text(stringResource(R.string.route_via).uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.width(44.dp))
+        Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (canMoveUp) {
             Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.route_stop_up), Modifier.clip(CtrlShapes.Control).clickable(onClick = onMoveUp).padding(8.dp).size(18.dp), tint = CtrlColors.Muted)
         }
@@ -446,10 +467,12 @@ private fun EndRow(label: String, value: String, icon: ImageVector, divider: Boo
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
+        // With large text the icon says it alone: its word would be broken, and the place needs the room.
+        val large = largeText()
+        Icon(icon, if (large) label else null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
         Spacer(Modifier.width(10.dp))
-        Text(label.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.width(44.dp))
-        Text(value, style = MaterialTheme.typography.bodyLarge, color = if (muted) CtrlColors.Muted else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (!large) Text(label.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.width(44.dp))
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = if (muted) CtrlColors.Muted else CtrlColors.Text, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
     }
 }
 
@@ -460,7 +483,7 @@ private fun ModeChip(mode: TravelMode, icon: ImageVector, label: Int, selected: 
     // Five chips (four modes and Transit) fit a phone's width with the label under the icon.
     Column(
         modifier
-            .height(if (compact) 52.dp else 44.dp)
+            .heightIn(min = if (compact) 52.dp else 44.dp)
             .clip(CtrlShapes.Control)
             .background(if (on) CtrlColors.Accent else CtrlColors.Raised)
             .clickable {
@@ -472,7 +495,8 @@ private fun ModeChip(mode: TravelMode, icon: ImageVector, label: Int, selected: 
     ) {
         Icon(icon, null, Modifier.size(18.dp), tint = if (on) CtrlColors.OnAccent else CtrlColors.Text)
         Spacer(Modifier.height(2.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelSmall.fontSize * 0.7f, maxFontSize = MaterialTheme.typography.labelSmall.fontSize, stepSize = 0.5.sp))
     }
     // Remember the last mode for next time.
     LaunchedEffect(on) { if (on) c.settings.update { it.copy(travelMode = mode) } }

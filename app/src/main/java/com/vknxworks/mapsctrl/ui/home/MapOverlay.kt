@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -123,6 +124,8 @@ fun MapOverlay(
     val density = androidx.compose.ui.platform.LocalDensity.current
     var topHeight by remember { mutableStateOf(0.dp) }
     var bottomHeight by remember { mutableStateOf(0.dp) }
+    val side = onItsSide()
+    val panel = state.selected != null || !hasMaps
     Box(Modifier.fillMaxSize()) {
         // Top: a soft fade from the background so the wordmark reads over any map.
         Column(
@@ -134,18 +137,25 @@ fun MapOverlay(
                 // top = 16 dp like every other tab's title row, so the wordmark and the You button don't jump between tabs.
                 .padding(start = Gutter, end = Gutter, top = 16.dp, bottom = 18.dp),
         ) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.half(side).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 CtrlWordmark("Maps", Modifier.weight(1f))
                 ProfileButton()
             }
             Spacer(Modifier.height(12.dp))
-            SearchPill(onClick = { state.searchOpen = true })
+            SearchPill(onClick = { state.searchOpen = true }, modifier = Modifier.half(side))
         }
 
         // Right: compass, zoom, location.
         // When a tall place sheet leaves too little room for all of them, the buttons that have a gesture go first
         // (zoom: pinch or double tap; north up: turn the map), so the ones left are never squashed.
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(top = topHeight, bottom = bottomHeight)) {
+        // On its side: at the right edge, or in the left half under the search while a panel has the right half.
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            when {
+                !side -> Modifier.fillMaxSize().padding(top = topHeight, bottom = bottomHeight)
+                panel -> Modifier.fillMaxHeight().half(true).padding(top = topHeight).navigationBarsPadding().padding(bottom = LocalBottomClearance.current)
+                else -> Modifier.fillMaxSize().statusBarsPadding().padding(bottom = bottomHeight)
+            },
+        ) {
         val fits = mapButtonsThatFit(maxHeight.value, turned = camera.rotation != 0f)
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = Gutter),
@@ -191,8 +201,9 @@ fun MapOverlay(
 
         // Bottom: scale and credit, then the place sheet or the "no maps" card.
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            Modifier.align(if (side) Alignment.BottomEnd else Alignment.BottomCenter).half(side)
                 .onSizeChanged { bottomHeight = with(density) { it.height.toDp() } }
+                .then(if (side) Modifier.statusBarsPadding() else Modifier)
                 .navigationBarsPadding().padding(bottom = LocalBottomClearance.current),
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
@@ -215,8 +226,8 @@ fun MapOverlay(
             }
             val sel = state.selected
             when {
-                sel != null -> PlaceSheet(sel, onClose = { state.selected = null }, onRoute = { onRoute(sel) })
-                !hasMaps -> NoMapsCard()
+                sel != null -> PlaceSheet(sel, onClose = { state.selected = null }, onRoute = { onRoute(sel) }, modifier = if (side) Modifier.weight(1f, fill = false) else Modifier)
+                !hasMaps -> NoMapsCard(side)
             }
             if (!hasFix && state.follow != Follow.OFF && hasPermission && sel == null) {
                 Text(
@@ -322,14 +333,17 @@ private fun LayersSheet(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun NoMapsCard() {
+private fun NoMapsCard(side: Boolean) {
     val c = LocalContext.current.container
     CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
         SectionLabel(stringResource(R.string.no_maps_label))
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.no_maps_title), style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.no_maps_body), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
+        // (On its side there is only room for the title and the button.)
+        if (!side) {
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.no_maps_body), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
+        }
         Spacer(Modifier.height(14.dp))
         CtrlButton(stringResource(R.string.no_maps_action), onClick = { c.openTab.value = TAB_DOWNLOADS }, icon = Icons.Outlined.Download, modifier = Modifier.fillMaxWidth())
     }

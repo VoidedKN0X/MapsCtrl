@@ -78,7 +78,7 @@ import com.vknxworks.mapsctrl.saved.SavedPlace
 
 /** The place sheet: name, category, address, details from the OSM tags, and Route to / Save / Share. */
 @Composable
-fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
+fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
@@ -90,7 +90,9 @@ fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
     var expanded by remember(place) { mutableStateOf(false) }
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.55f).dp
 
-    CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp).heightIn(max = maxHeight)) {
+    // On its side the whole sheet scrolls: with large text its buttons alone can be higher than the screen.
+    val side = onItsSide()
+    CtrlCard(modifier.fillMaxWidth().sideScroll(side).padding(horizontal = Gutter, vertical = 8.dp).then(if (side) Modifier else Modifier.heightIn(max = maxHeight))) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 val label = place.category ?: place.kind()?.replace('_', ' ')?.replaceFirstChar { it.uppercase() }
@@ -151,7 +153,7 @@ fun PlaceSheet(place: Place, onClose: () -> Unit, onRoute: () -> Unit) {
         }
 
         val details = details(context, place)
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(if (side) Modifier else Modifier.verticalScroll(rememberScrollState())) {
             Spacer(Modifier.size(10.dp))
             DetailRow(Icons.Outlined.Place, place.point.format(), mono = true, onClick = { copy(context, place.point.format()) }, trailing = Icons.Outlined.ContentCopy)
             val shown = if (expanded) details else details.take(3)
