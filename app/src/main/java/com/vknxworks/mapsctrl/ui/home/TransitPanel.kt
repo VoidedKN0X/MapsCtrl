@@ -142,7 +142,7 @@ fun TransitTimeRow() {
     ) {
         Icon(Icons.Outlined.Schedule, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = lines(), overflow = TextOverflow.Ellipsis)
         Text(stringResource(R.string.transit_change_time), style = MaterialTheme.typography.labelLarge, color = CtrlColors.AccentText)
     }
     if (open) TransitTimeSheet(state.time, onDismiss = { open = false }) { t -> open = false; c.planner.setTransitTime(t) }
@@ -166,9 +166,11 @@ private fun TransitTimeSheet(current: TransitTime, onDismiss: () -> Unit, onPick
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).navigationBarsPadding()) {
             Text(stringResource(R.string.transit_when), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val large = largeText()
+            // (with large text what doesn't fit beside the others goes under them)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(R.string.transit_now, R.string.transit_depart, R.string.transit_arrive).forEachIndexed { i, label ->
-                    Choice(stringResource(label), kind == i, Modifier.weight(1f)) { kind = i }
+                    Choice(stringResource(label), kind == i, if (large) Modifier else Modifier.weight(1f)) { kind = i }
                 }
             }
             if (kind != 0) {
@@ -319,6 +321,15 @@ private fun Credit() {
 @Composable
 private fun JourneyCard(j: Itinerary, selected: Boolean, expanded: Boolean, startName: String, endName: String, onClick: () -> Unit) {
     val fmt = rememberFmt()
+    // Beside the times; with large text under them, or they would leave the times no room.
+    val large = largeText()
+    val total: @Composable () -> Unit = {
+        Text(fmt.duration(j.durationSeconds.toDouble()), style = MaterialTheme.typography.titleMedium)
+        val sub = if (j.transitLegs.isEmpty()) stringResource(R.string.transit_walk_only)
+        else if (j.transfers == 0) stringResource(R.string.transit_direct)
+        else pluralStringResource(R.plurals.transit_transfers, j.transfers, j.transfers)
+        Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
+    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -339,14 +350,14 @@ private fun JourneyCard(j: Itinerary, selected: Boolean, expanded: Boolean, star
                     }
                 }
             }
-            Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                Text(fmt.duration(j.durationSeconds.toDouble()), style = MaterialTheme.typography.titleMedium)
-                val sub = if (j.transitLegs.isEmpty()) stringResource(R.string.transit_walk_only)
-                else if (j.transfers == 0) stringResource(R.string.transit_direct)
-                else pluralStringResource(R.plurals.transit_transfers, j.transfers, j.transfers)
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
+            if (!large) {
+                Spacer(Modifier.width(10.dp))
+                Column(horizontalAlignment = Alignment.End) { total() }
             }
+        }
+        if (large) {
+            Spacer(Modifier.height(6.dp))
+            total()
         }
         val first = j.transitLegs.firstOrNull()
         if (!expanded && first != null) {
@@ -357,7 +368,7 @@ private fun JourneyCard(j: Itinerary, selected: Boolean, expanded: Boolean, star
                 else stringResource(R.string.transit_first_from, time(first.start), first.from.name),
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                maxLines = 2,
+                maxLines = lines(),
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -372,7 +383,11 @@ private fun JourneyCard(j: Itinerary, selected: Boolean, expanded: Boolean, star
 
 /** The column of times, as wide as the text is large: "06:02" stays on one line. */
 @Composable
-private fun timeWidth() = 52.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+private fun timeWidth() = (42.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale).coerceAtLeast(52.dp)
+
+/** How many lines the name of a stop or a direction may take. */
+@Composable
+private fun lines() = if (largeText()) 5 else 2
 
 /** One leg, opened: walk to where, or the ride with line, direction, platform, stops and times. */
 @Composable
@@ -404,7 +419,7 @@ private fun LegRow(leg: TransitLeg, startName: String?, endName: String?) {
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
             Text(time(leg.end), style = CtrlType.Data, color = CtrlColors.Text, modifier = Modifier.width(timeWidth()))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.transit_get_off, toName), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.transit_get_off, toName), style = MaterialTheme.typography.bodyMedium, maxLines = lines(), overflow = TextOverflow.Ellipsis)
                 (leg.to.track ?: leg.to.scheduledTrack)?.let { Text(stringResource(R.string.transit_platform, it), style = CtrlType.Data, color = CtrlColors.Muted) }
             }
         }
@@ -420,7 +435,7 @@ private fun TransitLegBody(leg: TransitLeg, startName: String?) {
         }
         val fromName = startName ?: leg.from.name
         val platform = leg.from.track ?: leg.from.scheduledTrack
-        Text(fromName, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(fromName, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = lines(), overflow = TextOverflow.Ellipsis)
         if (platform != null) {
             val changed = leg.from.track != null && leg.from.scheduledTrack != null && leg.from.track != leg.from.scheduledTrack
             Text(
@@ -436,7 +451,7 @@ private fun TransitLegBody(leg: TransitLeg, startName: String?) {
             Text(
                 leg.headsign?.let { stringResource(R.string.transit_towards, it) } ?: leg.lineLongName.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
+                maxLines = lines(),
                 overflow = TextOverflow.Ellipsis,
             )
         }
