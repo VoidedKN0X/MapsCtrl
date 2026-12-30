@@ -72,6 +72,7 @@ import com.vknxworks.mapsctrl.ui.components.CtrlSquareButton
 import com.vknxworks.mapsctrl.ui.components.CtrlTextField
 import com.vknxworks.mapsctrl.ui.components.MessageView
 import com.vknxworks.mapsctrl.ui.components.topDivider
+import com.vknxworks.mapsctrl.ui.components.textLines
 import com.vknxworks.mapsctrl.ui.theme.CtrlColors
 import com.vknxworks.mapsctrl.ui.theme.CtrlShapes
 import com.vknxworks.mapsctrl.ui.theme.CtrlType
@@ -228,14 +229,14 @@ private fun ResultList(results: List<SearchResult>, onPick: (Place) -> Unit, onS
                 Icon(Icons.Outlined.Place, null, Modifier.size(22.dp), tint = if (r.place.savedId != null) CtrlColors.AccentText else CtrlColors.Muted)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(r.place.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.place.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                     val status = when (OpeningHours.isOpen(r.place.tags["opening_hours"], now)) {
                         true -> stringResource(R.string.open_now_short)
                         false -> stringResource(R.string.closed_now_short)
                         null -> null
                     }
                     val sub = listOfNotNull(status, r.place.category, r.place.address()).joinToString(" · ")
-                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 }
                 r.distance?.let {
                     Spacer(Modifier.width(10.dp))
@@ -286,9 +287,9 @@ private fun StartList(
                     Icon(Icons.Outlined.History, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         val sub = listOfNotNull(p.category, p.address()).joinToString(" · ")
-                        if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.width(10.dp))
                     Text(fmt.distance(Geo.distance(near, p.point), settings.units), style = CtrlType.Data, color = CtrlColors.Muted)
@@ -322,7 +323,7 @@ private fun Shortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(place?.name ?: stringResource(R.string.home_work_not_set), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(place?.name ?: stringResource(R.string.home_work_not_set), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
     }
 }

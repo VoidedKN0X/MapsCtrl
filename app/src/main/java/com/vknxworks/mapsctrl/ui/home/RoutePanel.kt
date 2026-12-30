@@ -97,6 +97,7 @@ import com.vknxworks.mapsctrl.ui.components.CtrlSquareButton
 import com.vknxworks.mapsctrl.ui.components.CtrlTextField
 import com.vknxworks.mapsctrl.ui.components.SectionLabel
 import com.vknxworks.mapsctrl.ui.components.topDivider
+import com.vknxworks.mapsctrl.ui.components.textLines
 import com.vknxworks.mapsctrl.ui.theme.CtrlColors
 import com.vknxworks.mapsctrl.ui.theme.CtrlShapes
 import com.vknxworks.mapsctrl.ui.theme.CtrlType
@@ -550,8 +551,8 @@ private fun SheetRow(icon: ImageVector, text: String, onClick: () -> Unit, sub: 
         Icon(icon, null, Modifier.size(20.dp), tint = CtrlColors.AccentText)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -3,6 +3,7 @@ package com.vknxworks.mapsctrl.ui.saved
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.vknxworks.mapsctrl.ui.components.ButtonRow
@@ -56,6 +57,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import com.vknxworks.mapsctrl.geo.ElevationProfile
 import com.vknxworks.mapsctrl.routing.TravelMode
@@ -289,7 +291,7 @@ private fun TrackSheet(track: SavedTrack, initialMode: TravelMode, onDismiss: ()
             Spacer(Modifier.height(16.dp))
             SectionLabel(stringResource(R.string.follow_as))
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (m in TravelMode.entries) {
                     val on = m == mode
                     Text(
@@ -303,9 +305,9 @@ private fun TrackSheet(track: SavedTrack, initialMode: TravelMode, onDismiss: ()
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 CtrlButton(stringResource(R.string.follow_start), onClick = { onFollow(mode) }, icon = Icons.Filled.Navigation, modifier = Modifier.weight(1f))
-                CtrlSecondaryButton(onClick = onShow, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.track_show_on_map)) }
+                CtrlSecondaryButton(onClick = onShow, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.track_show_on_map), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             }
             Text(stringResource(R.string.follow_explain), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(top = 10.dp))
             Spacer(Modifier.height(16.dp))
