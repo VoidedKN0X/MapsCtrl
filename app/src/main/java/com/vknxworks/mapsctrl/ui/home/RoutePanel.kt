@@ -402,7 +402,7 @@ private fun OptionsSheet(mode: TravelMode, settings: AppSettings, onDismiss: () 
     val c = LocalContext.current.container
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Gutter).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).navigationBarsPadding()) {
             Text(stringResource(R.string.route_options), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.route_options_body), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
@@ -518,7 +518,7 @@ private fun StartSheet(title: String, showMyLocation: Boolean, onDismiss: () -> 
         results = c.search.search(query, camera)
     }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Gutter).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).navigationBarsPadding()) {
             Text(title, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
             if (showMyLocation) SheetRow(Icons.Filled.MyLocation, stringResource(R.string.route_my_location), onMyLocation)

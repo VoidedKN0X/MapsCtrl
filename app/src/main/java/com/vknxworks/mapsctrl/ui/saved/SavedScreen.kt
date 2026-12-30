@@ -275,7 +275,7 @@ private fun TrackSheet(track: SavedTrack, initialMode: TravelMode, onDismiss: ()
     }
     var mode by remember { mutableStateOf(initialMode) }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Gutter).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).navigationBarsPadding()) {
             Text(track.name, style = MaterialTheme.typography.titleLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             Text(

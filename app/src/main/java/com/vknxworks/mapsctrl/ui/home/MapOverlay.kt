@@ -1,4 +1,6 @@
 package com.vknxworks.mapsctrl.ui.home
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.layout.onSizeChanged
 
 import androidx.compose.foundation.background
@@ -309,7 +311,7 @@ private fun LayersSheet(onDismiss: () -> Unit) {
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val tiles by c.terrain.files.collectAsStateWithLifecycle()
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.layers), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = Gutter))
             Group(footer = stringResource(R.string.hillshading_footer)) {
                 GroupSwitch(
