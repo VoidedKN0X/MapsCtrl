@@ -6,7 +6,7 @@
 
 MapsCtrl shows OpenStreetMap maps you download once, then works without a connection:
 - search places, addresses and coordinates on the phone
-- routes by car, bike and on foot, worked out on the phone
+- routes by car, moped, bike and on foot, worked out on the phone
 - turn-by-turn navigation with spoken directions that name the streets, speed limits and speed camera warnings
 
 No account, no tracking, no map tiles streamed from a server. It only goes online when you start a download, or when you ask for a public transport route.
