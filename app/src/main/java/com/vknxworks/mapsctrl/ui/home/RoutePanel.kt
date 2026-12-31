@@ -182,11 +182,14 @@ fun RoutePanel(
                 val mode = plan.mode.takeIf { !plan.transit }
                 // Four chips need smaller labels to fit a phone's width.
                 val compact = true
-                ModeChip(TravelMode.CAR, Icons.Filled.DirectionsCar, R.string.mode_car, mode, Modifier.weight(1f), compact)
-                ModeChip(TravelMode.MOPED, Icons.Filled.Moped, R.string.mode_moped, mode, Modifier.weight(1f), compact)
-                ModeChip(TravelMode.BIKE, Icons.AutoMirrored.Filled.DirectionsBike, R.string.mode_bike, mode, Modifier.weight(1f), compact)
-                ModeChip(TravelMode.FOOT, Icons.AutoMirrored.Filled.DirectionsWalk, R.string.mode_foot, mode, Modifier.weight(1f), compact)
-                if (settings.transitEnabled) TransitChip(plan.transit, Modifier.weight(1f))
+                // With large text a longer name gets more of the line.
+                val large = largeText()
+                val share: @Composable (Int) -> Modifier = { Modifier.weight(if (large) stringResource(it).length.coerceAtLeast(5).toFloat() else 1f) }
+                ModeChip(TravelMode.CAR, Icons.Filled.DirectionsCar, R.string.mode_car, mode, share(R.string.mode_car), compact)
+                ModeChip(TravelMode.MOPED, Icons.Filled.Moped, R.string.mode_moped, mode, share(R.string.mode_moped), compact)
+                ModeChip(TravelMode.BIKE, Icons.AutoMirrored.Filled.DirectionsBike, R.string.mode_bike, mode, share(R.string.mode_bike), compact)
+                ModeChip(TravelMode.FOOT, Icons.AutoMirrored.Filled.DirectionsWalk, R.string.mode_foot, mode, share(R.string.mode_foot), compact)
+                if (settings.transitEnabled) TransitChip(plan.transit, share(R.string.mode_transit))
             }
             if (plan.transit) {
                 Spacer(Modifier.height(10.dp))
