@@ -59,13 +59,13 @@
     <string name="cat_atm">Distributeur</string>
     <string name="cat_toilets">Toilettes</string>
     <string name="cat_transport">Transports</string>
-    <string name="route_from">Départ</string>
-    <string name="route_to_label">Arrivée</string>
+    <string name="route_from">De</string>
+    <string name="route_to_label">À</string>
     <string name="route_my_location">Ma position</string>
     <string name="route_tap_map">Touchez la carte…</string>
     <string name="route_swap">Inverser départ et destination</string>
     <string name="mode_car">Voiture</string>
-    <string name="mode_moped">Cyclomoteur</string>
+    <string name="mode_moped">Cyclo</string>
     <string name="mode_bike">Vélo</string>
     <string name="mode_foot">À pied</string>
     <string name="route_computing">Recherche d\'un itinéraire…</string>

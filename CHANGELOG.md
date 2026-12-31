@@ -12,7 +12,8 @@ CHECKED_LINE
 - **The route page says what is avoided in proper words:** "Avoiding toll roads, ferries" instead of "Avoiding Avoid toll roads, Avoid ferries". With several choices or large text the line wraps instead of ending in dots.
 - **The name of a saved place or track can be 100 characters long.** Before, a name stopped at 40, and a longer one from an imported file lost its end as soon as you changed a letter.
 - **With the phone on its side, you can see what you type** when you choose a start or a stop for a route, rename a place or type coordinates. The buttons of a question follow the text and are reached by scrolling.
-- While you search for a start or a stop, what is found stands right under the field, above the keyboard. The Search key closes the keyboard.
+- While you search for a start or a stop, what is found stands right under the field, above the keyboard. With the phone on its side there is no room for it: press the Search key, which closes the keyboard, and it is there.
+- In French, the words before the start and the end of a route fit on one line, and the moped's name no longer ends in dots.
 - The fields for sharing your arrival time in Settings stay above the keyboard.
 - Coordinates with decimal commas can also have a comma and a space between them, such as 50,85, 4,35.
 
