@@ -6,15 +6,15 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.17.7 (2026-12-31)
 
-CHECKED_LINE
+Checked before this release was published, with made-up places, with copies shrunk like the released one that can't use the network (one could only reach a made-up server on a computer), and without a crash of MapsCtrl. **On a Samsung Galaxy S9:** updated from 0.17.6 with places from a GPX file and a PIN: the places were kept, a wrong PIN was refused and the right one opened MapsCtrl; a place with a long name renamed; coordinates typed as the start of a route with the phone on its side, and found; two things to avoid named in words; the app lock turned off and on again, each with a restart. **On an Android emulator:** every field, each with the keyboard open: searching, the start of a route, coordinates, the name of a place and of a track, and the server and topic for sharing your arrival, in English upright and on its side, and in German with the largest text on its side: the text typed was in sight. The route page in four languages with the normal and the largest text, with three things to avoid; coordinates as a start, upright and on its side. Eleven settings changed and still there after a restart, and the test message reached the made-up server; the settings, the places and a track saved to files and read into an emptied MapsCtrl. **Not tried:** finding a place by its name with a downloaded map, a real route, your location, and a real finger.
 
 ### Fixed
-- **The route page says what is avoided in proper words:** "Avoiding toll roads, ferries" instead of "Avoiding Avoid toll roads, Avoid ferries". With several choices or large text the line wraps instead of ending in dots.
+- **The route page says what is avoided in proper words:** "Avoiding toll roads, motorways" instead of "Avoiding Avoid toll roads, Avoid motorways". With several choices or large text the line wraps instead of ending in dots.
 - **The name of a saved place or track can be 100 characters long.** Before, a name stopped at 40, and a longer one from an imported file lost its end as soon as you changed a letter.
-- **With the phone on its side, you can see what you type** when you choose a start or a stop for a route, rename a place or type coordinates. The buttons of a question follow the text and are reached by scrolling.
+- **With the phone on its side there is more room for what you type** when you rename a place or type coordinates: the question's title makes way, so that with the largest text the field isn't half behind the keyboard any more. The buttons follow the text and are reached by scrolling.
 - While you search for a start or a stop, what is found stands right under the field, above the keyboard. With the phone on its side there is no room for it: press the Search key, which closes the keyboard, and it is there.
 - In French, the words before the start and the end of a route fit on one line, and the moped's name no longer ends in dots.
-- The fields for sharing your arrival time in Settings stay above the keyboard.
+- With the phone on its side, the server and topic for sharing your arrival time in Settings are in sight while you type. They were behind the keyboard.
 - Coordinates with decimal commas can also have a comma and a space between them, such as 50,85, 4,35.
 
 ### Changed
