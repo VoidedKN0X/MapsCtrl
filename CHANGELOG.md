@@ -6,10 +6,15 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.17.6 (2026-12-31)
 
+Checked before this release was published, with made-up places and a made-up track, with test copies that can't use the network, and without a crash of MapsCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: places and a track were imported from a GPX file in 0.17.5, with a PIN on; after the update the PIN opened MapsCtrl, and the places and the track were still there. The panel of a track was opened in English with large and the largest text: all four travel modes were whole. The app lock was turned off and on again, each with a restart. Pages were looked at with the largest text upright, and on their side with the largest and the normal text. **On an Android emulator:** the panel of a track in Dutch and German with the largest text and in French with large and the largest text, in 0.17.5 and in this version: the last travel mode and the button "Show on map" were cut before, and are whole now. With copies that measure every page: German and French with the largest text upright, German on its side with the largest and the normal text, with the lists, panels and questions open. **Not tried:** a real position, navigation, the public transport service, map downloads, and a real finger.
+
 ### Fixed
 - **With large text, the choices under "Follow as" on a saved track can all be read.** The last one was only dots. They wrap to the next line now.
 - The button "Show on map" of a saved track shows all of its words. With large text, the second line was cut off.
+- **With the phone on its side and large text, the panels of a saved track, the map layers and the route options scroll to their end.** "Follow" and "Show on map" of a track couldn't be reached there.
+- With large text, the names of the travel modes on the route page can be read whole. In French, "Transports" ended in dots.
 - With large text, names and addresses of places you searched for or saved get more lines instead of ending in dots.
+- With large text, "Downloads" shows in full how many maps you have and how much space is free. Both ended in dots.
 
 ## v0.17.5 (2026-12-30)
 
