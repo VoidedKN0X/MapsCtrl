@@ -443,6 +443,10 @@
     <string name="avoid_motorways">Avoid motorways</string>
     <string name="avoid_unpaved">Avoid unpaved roads</string>
     <string name="avoid_ferries">Avoid ferries</string>
+    <string name="avoided_tolls">toll roads</string>
+    <string name="avoided_motorways">motorways</string>
+    <string name="avoided_unpaved">unpaved roads</string>
+    <string name="avoided_ferries">ferries</string>
     <string name="route_via">Via</string>
     <string name="route_add_stop">Add a stop</string>
     <string name="route_stop_up">Move stop earlier</string>

@@ -1,5 +1,10 @@
 package com.vknxworks.mapsctrl.ui.components
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.mapsctrl.ui.theme.glass
 
 import com.vknxworks.mapsctrl.ui.theme.PulseColors
@@ -424,9 +429,9 @@ fun ConfirmDialog(title: String, body: String, confirm: String, onDismiss: () ->
     )
 }
 
-/** Asks for a short name, e.g. when renaming something. */
+/** Asks for a short name, e.g. when renaming something: at most [max] signs, but a longer name that was there already isn't cut. */
 @Composable
-fun NameDialog(title: String, initial: String, confirm: String = stringResource(R.string.save), onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+fun NameDialog(title: String, initial: String, confirm: String = stringResource(R.string.save), max: Int = 100, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
@@ -434,7 +439,7 @@ fun NameDialog(title: String, initial: String, confirm: String = stringResource(
         text = {
             CtrlTextField(
                 value = text,
-                onValueChange = { text = it.take(40) },
+                onValueChange = { text = it.take(maxOf(max, initial.length)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
@@ -446,6 +451,12 @@ fun NameDialog(title: String, initial: String, confirm: String = stringResource(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
     )
 }
+
+/** The keyboard is open on a phone on its side: there is room for a title or for the field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
 
 /**
  * A row of buttons that never cuts a label short. With [equal] they share the width evenly while every label

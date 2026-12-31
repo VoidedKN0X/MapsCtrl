@@ -1,5 +1,6 @@
 package com.vknxworks.mapsctrl.ui.settings
 
+import androidx.compose.foundation.layout.imePadding
 import com.vknxworks.mapsctrl.ui.theme.PulseAccent
 import android.content.Intent
 import android.net.Uri
@@ -77,7 +78,7 @@ fun SettingsScreen() {
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.settings))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             Group(stringResource(R.string.group_map)) {
                 GroupChoice(stringResource(R.string.map_style), MapStyle.entries.map { it to stringResource(it.label) }, s.mapStyle, icon = Icons.Outlined.Contrast) { v -> set { it.copy(mapStyle = v) } }
                 GroupChoice(
@@ -151,7 +152,7 @@ private fun NtfyGroup(s: AppSettings, set: ((AppSettings) -> AppSettings) -> Uni
                 label = { Text(stringResource(R.string.ntfy_server)) },
                 placeholder = { Text(stringResource(R.string.ntfy_server_hint)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
@@ -160,6 +161,7 @@ private fun NtfyGroup(s: AppSettings, set: ((AppSettings) -> AppSettings) -> Uni
                 onValueChange = { typedTopic = it; set { st -> st.copy(ntfyTopic = it.trim()) } },
                 label = { Text(stringResource(R.string.ntfy_topic)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

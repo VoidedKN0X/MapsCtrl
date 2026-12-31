@@ -4,6 +4,21 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.7 (2026-12-31)
+
+CHECKED_LINE
+
+### Fixed
+- **The route page says what is avoided in proper words:** "Avoiding toll roads, ferries" instead of "Avoiding Avoid toll roads, Avoid ferries". With several choices or large text the line wraps instead of ending in dots.
+- **The name of a saved place or track can be 100 characters long.** Before, a name stopped at 40, and a longer one from an imported file lost its end as soon as you changed a letter.
+- **With the phone on its side, you can see what you type** when you choose a start or a stop for a route, rename a place or type coordinates. The buttons of a question follow the text and are reached by scrolling.
+- While you search for a start or a stop, what is found stands right under the field, above the keyboard. The Search key closes the keyboard.
+- The fields for sharing your arrival time in Settings stay above the keyboard.
+- Coordinates with decimal commas can also have a comma and a space between them, such as 50,85, 4,35.
+
+### Changed
+- The keyboard no longer corrects server addresses, topics and coordinates.
+
 ## v0.17.6 (2026-12-31)
 
 Checked before this release was published, with made-up places and a made-up track, with test copies that can't use the network, and without a crash of MapsCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: places and a track were imported from a GPX file in 0.17.5, with a PIN on; after the update the PIN opened MapsCtrl, and the places and the track were still there. The panel of a track was opened in English with large and the largest text: all four travel modes were whole. The app lock was turned off and on again, each with a restart. Pages were looked at with the largest text upright, and on their side with the largest and the normal text. **On an Android emulator:** the panel of a track in Dutch and German with the largest text and in French with large and the largest text, in 0.17.5 and in this version: the last travel mode and the button "Show on map" were cut before, and are whole now. With copies that measure every page: German and French with the largest text upright, German on its side with the largest and the normal text, with the lists, panels and questions open. **Not tried:** a real position, navigation, the public transport service, map downloads, and a real finger.

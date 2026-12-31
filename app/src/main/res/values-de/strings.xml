@@ -391,6 +391,10 @@
     <string name="avoid_motorways">Autobahnen vermeiden</string>
     <string name="avoid_unpaved">Unbefestigte Straßen vermeiden</string>
     <string name="avoid_ferries">Fähren vermeiden</string>
+    <string name="avoided_tolls">Mautstraßen</string>
+    <string name="avoided_motorways">Autobahnen</string>
+    <string name="avoided_unpaved">unbefestigte Straßen</string>
+    <string name="avoided_ferries">Fähren</string>
     <string name="route_via">Über</string>
     <string name="route_add_stop">Zwischenstopp hinzufügen</string>
     <string name="route_stop_up">Zwischenstopp nach vorne</string>

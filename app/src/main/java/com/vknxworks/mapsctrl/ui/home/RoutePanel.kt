@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
@@ -37,6 +38,8 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.sp
 import com.vknxworks.mapsctrl.geo.ElevationProfile
 import com.vknxworks.mapsctrl.ui.common.ElevationChart
@@ -96,6 +99,7 @@ import com.vknxworks.mapsctrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.mapsctrl.ui.components.CtrlSquareButton
 import com.vknxworks.mapsctrl.ui.components.CtrlTextField
 import com.vknxworks.mapsctrl.ui.components.SectionLabel
+import com.vknxworks.mapsctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.mapsctrl.ui.components.topDivider
 import com.vknxworks.mapsctrl.ui.components.textLines
 import com.vknxworks.mapsctrl.ui.theme.CtrlColors
@@ -203,11 +207,9 @@ fun RoutePanel(
                     Icon(Icons.Outlined.Tune, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (active.isEmpty()) stringResource(R.string.route_options) else stringResource(R.string.route_avoiding, active.map { stringResource(avoidLabel(it)) }.joinToString(", ")),
+                        if (active.isEmpty()) stringResource(R.string.route_options) else stringResource(R.string.route_avoiding, active.map { stringResource(avoidedName(it)) }.joinToString(", ")),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (active.isEmpty()) CtrlColors.Text else CtrlColors.AccentText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -447,6 +449,14 @@ fun avoidLabel(a: Avoid): Int = when (a) {
     Avoid.FERRIES -> R.string.avoid_ferries
 }
 
+/** What is avoided, by its own name: for behind "Avoiding". */
+private fun avoidedName(a: Avoid): Int = when (a) {
+    Avoid.TOLLS -> R.string.avoided_tolls
+    Avoid.MOTORWAYS -> R.string.avoided_motorways
+    Avoid.UNPAVED -> R.string.avoided_unpaved
+    Avoid.FERRIES -> R.string.avoided_ferries
+}
+
 /** A stop on the way, with buttons to move it earlier and to take it out. */
 @Composable
 private fun StopRow(name: String, canMoveUp: Boolean, onMoveUp: () -> Unit, onRemove: () -> Unit) {
@@ -514,25 +524,31 @@ private fun StartSheet(title: String, showMyLocation: Boolean, onDismiss: () -> 
     val c = LocalContext.current.container
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
+    val keyboard = LocalSoftwareKeyboardController.current
     val camera = c.location.fix.value?.point
     LaunchedEffect(query) {
         if (query.isBlank()) { results = emptyList(); return@LaunchedEffect }
         delay(250)
         results = c.search.search(query, camera)
     }
-    CtrlBottomSheet(onDismissRequest = onDismiss) {
+    // Opens at its full height: half open, the field would be behind the keyboard.
+    CtrlBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Gutter).navigationBarsPadding()) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(12.dp))
-            if (showMyLocation) SheetRow(Icons.Filled.MyLocation, stringResource(R.string.route_my_location), onMyLocation)
-            SheetRow(Icons.Outlined.TouchApp, stringResource(R.string.route_pick_on_map), onPickOnMap)
-            Spacer(Modifier.height(10.dp))
+            // While you type, the room is for the field and what it finds.
+            if (query.isBlank() && !keyboardOnItsSide()) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(12.dp))
+                if (showMyLocation) SheetRow(Icons.Filled.MyLocation, stringResource(R.string.route_my_location), onMyLocation)
+                SheetRow(Icons.Outlined.TouchApp, stringResource(R.string.route_pick_on_map), onPickOnMap)
+                Spacer(Modifier.height(10.dp))
+            }
             CtrlTextField(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
                 placeholder = { Text(stringResource(R.string.route_start_search_hint)) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 modifier = Modifier.fillMaxWidth(),
             )
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {

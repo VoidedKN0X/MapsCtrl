@@ -384,6 +384,10 @@
     <string name="avoid_motorways">Autosnelwegen vermijden</string>
     <string name="avoid_unpaved">Onverharde wegen vermijden</string>
     <string name="avoid_ferries">Veerboten vermijden</string>
+    <string name="avoided_tolls">tolwegen</string>
+    <string name="avoided_motorways">autosnelwegen</string>
+    <string name="avoided_unpaved">onverharde wegen</string>
+    <string name="avoided_ferries">veerboten</string>
     <string name="route_via">Via</string>
     <string name="route_add_stop">Een tussenstop toevoegen</string>
     <string name="route_stop_up">Tussenstop eerder zetten</string>

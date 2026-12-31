@@ -21,6 +21,9 @@ class CoordinatesTest {
         near(LatLon(50.8466, 4.3528), Coordinates.parse("50.8466 4.3528"))
         near(LatLon(-33.8688, 151.2093), Coordinates.parse("-33.8688,151.2093"))
         near(LatLon(50.8466, 4.3528), Coordinates.parse("50,8466; 4,3528"))
+        near(LatLon(50.8466, 4.3528), Coordinates.parse("50,8466 4,3528"))
+        near(LatLon(50.8466, 4.3528), Coordinates.parse("50,8466, 4,3528"))
+        assertNull(Coordinates.parse("50,8466, 4"))
     }
 
     @Test

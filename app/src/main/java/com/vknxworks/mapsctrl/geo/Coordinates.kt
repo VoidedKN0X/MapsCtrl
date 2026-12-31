@@ -15,11 +15,11 @@ object Coordinates {
         s = s.replace('′', '\'').replace('″', '"').replace("''", "\"")
             .replace('’', '\'').replace('”', '"').replace('º', '°')
 
-        // Plain "lat, lon" or "lat lon" in decimal degrees (a comma as a decimal separator only with ";" or spaces between).
+        // Plain "lat, lon" or "lat lon" in decimal degrees (a comma as a decimal separator only with ";", spaces or a comma and a space between).
         Regex("""^\s*([-+]?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*([-+]?\d{1,3}(?:\.\d+)?)\s*$""").find(s)?.let { m ->
             return make(m.groupValues[1].toDouble(), m.groupValues[2].toDouble())
         }
-        Regex("""^\s*([-+]?\d{1,2},\d+)\s*[;\s]\s*([-+]?\d{1,3},\d+)\s*$""").find(s)?.let { m ->
+        Regex("""^\s*([-+]?\d{1,2},\d+)(?:\s*[;\s]\s*|,\s+)([-+]?\d{1,3},\d+)\s*$""").find(s)?.let { m ->
             return make(m.groupValues[1].replace(',', '.').toDouble(), m.groupValues[2].replace(',', '.').toDouble())
         }
 

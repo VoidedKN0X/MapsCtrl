@@ -92,7 +92,7 @@ fun MoreScreen(onGoTo: (Place) -> Unit) {
                         onValueChange = { text = it },
                         singleLine = true,
                         placeholder = { Text(stringResource(R.string.goto_coords_example)) },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
