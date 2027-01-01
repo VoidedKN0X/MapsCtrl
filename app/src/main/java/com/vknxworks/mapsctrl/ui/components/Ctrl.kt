@@ -582,6 +582,7 @@ fun CtrlBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = CtrlShapes.Sheet,
