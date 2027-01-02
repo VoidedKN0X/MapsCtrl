@@ -4,6 +4,13 @@ What changed in each MapsCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.8 (2027-01-01)
+
+Checked before this release was published, without map servers, with builds that can't use the network and are shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 0.17.7 with the app lock on, where a wrong PIN was refused and the right one opened the app. Also there: the list "Travel mode", in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Not tried: real map servers and a real fingerprint.
+
+### Fixed
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. MapsCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v0.17.7 (2026-12-31)
 
 Checked before this release was published, with made-up places, with copies shrunk like the released one that can't use the network (one could only reach a made-up server on a computer), and without a crash of MapsCtrl. **On a Samsung Galaxy S9:** updated from 0.17.6 with places from a GPX file and a PIN: the places were kept, a wrong PIN was refused and the right one opened MapsCtrl; a place with a long name renamed; coordinates typed as the start of a route with the phone on its side, and found; two things to avoid named in words; the app lock turned off and on again, each with a restart. **On an Android emulator:** every field, each with the keyboard open: searching, the start of a route, coordinates, the name of a place and of a track, and the server and topic for sharing your arrival, in English upright and on its side, and in German with the largest text on its side: the text typed was in sight. The route page in four languages with the normal and the largest text, with three things to avoid; coordinates as a start, upright and on its side. Eleven settings changed and still there after a restart, and the test message reached the made-up server; the settings, the places and a track saved to files and read into an emptied MapsCtrl. **Not tried:** finding a place by its name with a downloaded map, a real route, your location, and a real finger.
